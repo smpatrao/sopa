@@ -71,12 +71,13 @@ body.menu #catch{display:none}
 #bCtx,#bBB{background:#38b764;color:#fff;display:none}
 #bBB{background:#41a6f6}
 #bCtx.on,#bBB.on{display:block}
+#bBroom{background:#8b5cf6;color:#fff;display:none}#bBroom.on{display:block}
 @media (hover:hover) and (pointer:fine){#stick{opacity:.35}}
 </style>
 <div id="stickZone"></div>
 <div id="stick"><i></i></div>
 <div id="btns"><button id="bB">Fisga</button><button id="bA">Murro</button></div>
-<div id="btns2"><button id="bBB">Bodyboard</button><button id="bCtx">Plantar</button><button id="bPee">Xixi</button><button id="bPoop">Cocó</button></div>
+<div id="btns2"><button id="bBroom">Vassoura</button><button id="bBB">Bodyboard</button><button id="bCtx">Plantar</button><button id="bPee">Xixi</button><button id="bPoop">Cocó</button></div>
 
 <style>
 .overlay{position:fixed;inset:0;background:rgba(26,28,44,.72);display:none;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));touch-action:pan-y}
@@ -213,6 +214,10 @@ SPR.xico=hset({skin:'#d09868',hat:'#333c57',shirt:'#d9433f',belly:'#f4f4f4',pant
 SPR.xicoRod=(sp=>{const c=mk(30,26),x=c.getContext('2d');x.drawImage(sp,12,6);const p=pen(c,0,0);for(let i=0;i<13;i++)p(K,13-i,17-i,3,3);for(let i=0;i<13;i++)p('#e8b040',14-i,18-i,1,1);return c})(SPR.xico[2][0]);
 SPR.rosa=hset({skin:'#f2c8a0',hair:'#3a2416',bun:1,shirt:'#f4f4f4',arm:'#d9433f',pants:'#d9433f',shoe:'#333c57'});
 SPR.egidio=hset({skin:'#e8b890',hair:'#c8ccd8',shirt:'#7a4a2a',belly:'#f4f4f4',arm:'#f4f4f4',pants:'#4a4a6a',shoe:K,mouth:'#c8ccd8'});
+SPR.sergioS=SPR.dad.map((fr,d)=>fr.map(c0=>{const c=mk(26,22),x=c.getContext('2d');x.drawImage(c0,4,2);const p=pen(c,0,0),sx=d===0||d===2?1:22;p(K,sx-1,2,4,15);p('#e8eef8',sx,3,2,10);p('#9aa4b8',sx+1,4,1,9);p('#f2c23a',sx-1,13,4,1);p(K,sx-2,13,1,1);p(K,sx+3,13,1,1);p('#8a5a3a',sx,14,2,2);return c}));
+SPR.guida=hset({skin:'#f2c8a0',hair:'#e07a2c',long:1,hat:'#3a2a5c',shirt:'#5d275d',arm:'#5d275d',pants:'#5d275d',shoe:K});
+SPR.broom=(()=>{const W='#9a6844',Wd='#74492e',Y='#f2c23a',Yd='#c9962a',R='#d9433f';const side=()=>{const c=mk(26,9),p=pen(c);p(W,7,3,16,1);p(Wd,7,4,16,1);p(R,7,2,1,4);p(Y,1,1,6,6);p(Yd,1,2,5,1);p(Yd,1,4,5,1);p(Yd,0,6,4,1);outline(c);return c};
+  const tip=()=>{const c=mk(6,7),p=pen(c);p(W,1,0,2,4);p(Wd,2,0,1,4);outline(c);return c},tail=()=>{const c=mk(11,10),p=pen(c);p(R,3,0,3,1);p(Y,1,1,7,6);p(Yd,2,2,1,5);p(Yd,4,2,1,5);p(Yd,6,2,1,5);outline(c);return c};const r=side();return[tip(),tail(),flip(r),r]})();
 SPR.fatinha=hset({skin:'#f2c8a0',hair:'#e0a030',long:1,shirt:'#41a6f6',pants:'#333c57',shoe:K});
 SPR.mjose=hset({skin:'#e8b890',hair:'#5a3a22',hat:'#f4f4f4',shirt:'#f4f4f4',belly:'#ff4d5e',arm:'#f4f4f4',pants:'#73eff7',shoe:'#f4f4f4'});
 SPR.clerk=hset({skin:'#f2c8a0',hair:'#b13e53',shirt:'#333c57',pants:'#566c86',shoe:K});
@@ -467,6 +472,7 @@ const EN={
  velhinho:{name:'Velhinho',hp:14,spd:20,dmg:2,r:11,sight:125,leash:150,patience:1e9,boss:1},
  malagueta:{name:'Dona Malagueta',hp:44,spd:50,dmg:2,r:13,sight:150,leash:170,patience:1e9,boss:1,fly:1},
  kaderudo:{name:'Kaderudo das Dunas',hp:36,spd:58,dmg:2,r:15,sight:125,leash:170,patience:1e9,boss:1},
+ sergio:{name:'Sérgio Miguel',hp:70,spd:52,dmg:1,r:5,sight:500,leash:1e9,patience:1e9,boss:1},
  oscar:{name:'Óscar',hp:30,spd:34,dmg:1,r:12,sight:125,leash:140,patience:1e9,boss:1,fly:1}
 };
 const DIRS=[{x:0,y:1},{x:0,y:-1},{x:-1,y:0},{x:1,y:0}];
@@ -573,14 +579,14 @@ function gen(){
     for(const y of[84,87,90])objs.push({spr:SPR.net,x:(bx(y)+3)*T,y:y*T+4,by:-1});
     {let fx=coast(87)-2;while(ground[I(fx,87)]===3)fx++;const n=npc(SPR.xico,fx,87,["Xico Patrão", "Na arte xávega a rede vai ao mar de barco e volta puxada da praia. Antigamente eram os bois que a puxavam.", "O robalo anda junto à rebentação. O pregado e o linguado gostam do fundo de areia. O peixe-aranha... esse encontra-te ele a ti.", "A Rosa da Carolina faz a melhor caldeirada da costa. Leva-lhe um robalo.", "Podes levar um barco. Chega-te a ele e toca em Embarcar. Ao largo não vêm botas na linha e o peixe bom morde mais."],null,n=>{if(time>n.next){n.next=time+120;pl.bait=120;return'Xico Patrão: Toma lá isco do bom, do meu. Durante dois minutos o peixe morde em metade do tempo.'}});n.cast=1}}
   // Vilamar
-  house(54,19,'pt1',0);house(68,19,'pt2',6);house(70,32,'pedra',7);house(55,34,'rosa',10);house(64,33,'pt1',1);npc(SPR.egidio,62,36,["Egídio", "Esta adega é do meu avô e ninguém mexe nas pipas. Mas podes entrar e ver.", ["Estou aqui de guarda desde que as gosmas começaram a aparecer. Gosma e vinho não combinam.", "slime", "Estive aqui de guarda enquanto houve gosmas. Agora fico por gosto."], ["A professora Fatinha, na escola a oeste da praça, sabe tudo sobre monstros. Vai lá ouvir uma lição.", "*", "A professora Fatinha, na escola a oeste da praça, já dá aulas de porta aberta."]],null,n=>{if(time>n.next){n.next=time+90;give('wood',2);save();return'Egídio: Tenho ali umas aduelas de pipas velhas que já não servem. Toma, dão uma boa fogueira. (+2 Madeira)'}});house(48,21,'verde',7);house(76,20,'roxo',6);addObj(SPR.fountain,62,25,1);
+  house(54,19,'pt1',0);house(68,19,'pt2',6);house(70,32,'pedra',7);house(55,34,'rosa',10);house(64,33,'pt1',1);npc(SPR.guida,65,30,["Guida","Em cima da vassoura andas mais depressa do que a cavalo. Toca em Vassoura para levantar voo e em Pousar para descer.","A vassoura passa por cima da lava sem te queimares. Por cima do mar já não, que ela não gosta de sal.","Para entrares numa casa a vassoura pousa sozinha. Tem mais juízo do que parece."],null,n=>{if(!flags.broom){flags.broom=1;save();sfx('jingle');puff(pl.x,pl.y-8,'#8b5cf6',16,70);return'Guida: Esta vassoura já varreu muito chão, mas do que ela gosta é de voar. Toma, é tua. Toca em Vassoura para levantar voo. (Ganhaste a Vassoura Voadora!)'}});npc(SPR.egidio,62,36,["Egídio", "Esta adega é do meu avô e ninguém mexe nas pipas. Mas podes entrar e ver.", ["Estou aqui de guarda desde que as gosmas começaram a aparecer. Gosma e vinho não combinam.", "slime", "Estive aqui de guarda enquanto houve gosmas. Agora fico por gosto."], ["A professora Fatinha, na escola a oeste da praça, sabe tudo sobre monstros. Vai lá ouvir uma lição.", "*", "A professora Fatinha, na escola a oeste da praça, já dá aulas de porta aberta."]],null,n=>{if(time>n.next){n.next=time+90;give('wood',2);save();return'Egídio: Tenho ali umas aduelas de pipas velhas que já não servem. Toma, dão uma boa fogueira. (+2 Madeira)'}});house(48,21,'verde',7);house(76,20,'roxo',6);addObj(SPR.fountain,62,25,1);
   for(let x=43;x<=53;x++){addObj(SPR.fence,x,29,1);addObj(SPR.fence,x,37,1)}
   for(let y=30;y<=36;y++){addObj(SPR.fence,43,y,1);if(y!==33)addObj(SPR.fence,53,y,1)}
   npc(SPR.granny,60,28,["Aldeã", ["As gosmas saltam aos solavancos. Dá um passo ao lado entre saltos e falham.", "slime"], ["Nenhum monstro te segue para sempre. Foge para longe e ele volta para casa com um «?» por cima da cabeça. E nenhum se atreve a entrar numa vila.", "*", "Já se pode andar pelos caminhos sem olhar por cima do ombro."], "O Sérgio Miguel está sempre na Praia da Tocha, junto ao caldeirão, com um copo de vinho ao lado. Se precisares de descansar, vai ter com ele."]);
   npc(SPR.farmer,55,31,["Agricultor", "O cavalo ali ao pé da horta é manso. Chega-te a ele e toca em Montar.", "Põe-te em cima de terra vazia e toca em Plantar. As sementes que desbloqueares nunca acabam.", "Faz xixi na terra e as plantas crescem quatro vezes mais depressa. Não me perguntes como descobri.", "Dá uns murros numa árvore e ela cai. Com 3 de madeira acendes uma fogueira para cozinhar em qualquer lado, que caldeirão só há o da Praia da Tocha."]);
   sign(66,24,'VILAMAR. Oeste: Praia da Tocha. Este: Cantanhede. Trilho a norte da estrada de este: Bosque do Resmungão.');
   // Praia da Tocha (palheiros às riscas)
-  house(19,18,'pal1',2);house(27,18,'pal2',8);house(29,28,'pal4',7);house(23,17,'pal3',1);house(31,22,'pal1',10);house(19,29,'pal2',8);pot(24,24);addObj(SPR.wine,28,24,1);npc(SPR.dad,26,24,null,'tocha');START.x=24*T+8;START.y=26*T+12;
+  house(19,18,'pal1',2);house(27,18,'pal2',8);house(29,28,'pal4',7);house(23,17,'pal3',1);house(31,22,'pal1',10);house(19,29,'pal2',8);pot(24,24);addObj(SPR.wine,28,24,1);npc(SPR.sergioS,26,24,null,'tocha');START.x=24*T+8;START.y=26*T+12;
   npc(SPR.fisher,18,25,["Pescador", "Vai até à água, vira-te para o mar e toca em Pescar. Quando a boia afundar, o peixe é teu.", "Robalo, quase sempre. Linguado e pregado, se tiveres sorte. E de vez em quando um peixe-aranha, que pica que se farta. Ou uma bota.", "Nas dunas atrás da praia há camarinheiras. Encosta-te a uma para apanhares as camarinhas.", "A malta nova agora anda é de bodyboard. Vira-te para o mar, toca em Bodyboard e espera pela onda.", ["As gaivotas andam às voltas e depois mergulham a direito. Desvia-te para o lado quando pararem de bater as asas.", "gull"]]);
   sign(29,25,'PRAIA DA TOCHA. Este: Vilamar. Sul pela estrada da costa: Costa de Lavos.');
   // Costa de Lavos
@@ -746,6 +752,7 @@ const SFX={
   splash:()=>{noise(.3,.06,3500,500);tone(300,120,.12,'sine',.04)},
   clop:()=>{noise(.03,.05,1400,500);tone(190,120,.04,'triangle',.05)},
   neigh:()=>{tone(700,1100,.12,.25,.04);tone(1100,500,.3,.25,.04,.12);tone(520,380,.2,.25,.03,.42)},
+  whoosh:()=>{noise(.3,.05,600,5000,0,'bandpass');tone(300,900,.25,'sine',.04)},
   talk:()=>{tone(620,620,.03,.25,.03);tone(780,780,.03,.25,.03,.05);tone(700,700,.04,.25,.03,.1)}};
 function sfx(k){if(ac&&sndOn&&SFX[k])SFX[k]()}
 /* música: a melodia é escrita à mão; baixo, arpejo e bateria saem dos acordes */
@@ -813,7 +820,7 @@ function ejectFromSolid(){if(!boxBlocked(pl.x,pl.y,false))return;
 function setForm(f){pl.form=f;pl.formT=f==='kid'?0:formTime(f);puff(pl.x,pl.y-8,f==='kid'?'#fff':SOUPS[f].col,16,70);if(f==='kid')ejectFromSolid();updateButtons()}
 function leaveBoat(){const b=pl.boat;if(!b)return;pl.boat=null;b.o.gone=false;for(const i of b.tiles)solid[i]=1}
 function faint(){if(pl.revive>0){pl.revive=0;pl.hp=6;pl.inv=2.5;puff(pl.x,pl.y-8,'#e8dcc0',24,90);showMsg('Segunda vida! A Canja da Múmia pôs-te de pé outra vez.',4);return}
-  pl.hp=pl.maxHp;leaveBoat();dismount(true);pl.bb=null;updateButtons();inside=null;pl.x=cp.x;pl.y=cp.y;pl.kx=pl.ky=0;pl.fish=null;if(pl.form!=='kid')setForm('kid');pl.inv=2;sfx('faint');showMsg('Desmaiaste! Acordaste na última terra por onde passaste, com os corações cheios.');save()}
+  pl.hp=pl.maxHp;leaveBoat();dismount(true);pl.broom=false;pl.bb=null;updateButtons();inside=null;pl.x=cp.x;pl.y=cp.y;pl.kx=pl.ky=0;pl.fish=null;if(pl.form!=='kid')setForm('kid');pl.inv=2;sfx('faint');const df=duelFoe();if(df)df.dead=true;duelT=0;showMsg(df?'Desmaiaste! O Sérgio Miguel levou-te ao colo até à última terra por onde passaste. «Ainda não foi desta. Treina mais um bocado.»':'Desmaiaste! Acordaste na última terra por onde passaste, com os corações cheios.');save()}
 function hurtPlayer(d,nx,ny){if(pl.inv>0)return;const F=FORMS[pl.form];pl.hp-=d*(F.armor||1)*(pl.shield>0?.5:1);pl.inv=.9;pl.kx=nx*150;pl.ky=ny*150;shake=.2;pl.fish=null;sfx('hurt');puff(pl.x,pl.y-8,'#d9433f',6);if(pl.hp<=0)faint()}
 function allBosses(){return BOSSES.every(k=>flags.bosses[k])}
 const REWARD={king:'+1 coração. As gosmas desapareceram de vez e ganhaste Sementes de Gosma.',captain:'+1 coração e mais Energia: as sopas duram 60s em vez de 45 e corres um pouco mais. Os esqueletos desapareceram de vez e ganhaste Sementes de Osso.',mecha:'+1 coração e +1 de Força em todos os ataques. Robôs e ratazanas desapareceram de vez e ganhaste Sementes de Pilha e de Meia.',
@@ -824,10 +831,11 @@ function hurtEnemy(e,dmg,nx,ny,kb){if(e.dead||e.downT>0||e.under)return false;if
   if(e.hp<=0){const d=EN[e.type];
     if(e.type==='velhinho'&&e.lives>0){e.lives--;e.hp=d.hp;e.downT=2.2;e.kx=e.ky=0;e.cd=1;say(e.x,e.y-34,e.lives?'Ai as minhas costas...':'Agora é que é!','#e8dcc0');return true} // o Velhinho levanta-se três vezes
     if(e.type==='mumia'&&!e.rev){e.rev=true;e.hp=Math.ceil(d.hp/2);e.downT=1.8;e.kx=e.ky=0;say(e.x,e.y-18,'...','#e8dcc0');return true} // a múmia levanta-se uma vez
+    if(e.type==='sergio'){e.dead=true;puff(e.x,e.y-6,'#fff',30,110);sfx('jingle');flags.duels=(flags.duels||0)+1;const ks=Object.keys(recipes).filter(k=>recipes[k]&&SOUPS[k]),k=ks[Math.floor(Math.random()*ks.length)];if(k)soups[k]=(soups[k]||0)+1;pl.hp=pl.maxHp;lastHp=-1;showMsg('Sérgio Miguel: Chega, chega, ganhaste! Estás cada vez mais forte.'+(k?' Toma, uma '+SOUPS[k].name+' para o caminho.':'')+' (Duelos ganhos: '+flags.duels+')',7);save();return true}
     e.dead=true;e.back=time+45;puff(e.x,e.y-6,e.boss?'#c58bff':'#fff',e.boss?40:10,e.boss?120:50);sfx(e.boss?'bossdown':'die');
     if(d.drop&&Math.random()<d.p)pickups.push({item:d.drop,x:e.x,y:e.y,alive:true,drop:true,ttl:time+40});
     if(e.boss){flags.bosses[e.type]=true;bossDone(e.type);if(e.type==='oscar'){recipes.acorda=1;for(let k=0;k<3;k++)pickups.push({item:'pao',x:e.x+(k-1)*12,y:e.y,alive:true,drop:true,ttl:time+90})}soups.tomato=(soups.tomato||0)+2;for(const o of enemies)if(o.temp){o.hp=0;o.dead=true}
-      applyStats();pl.hp=pl.maxHp;lastHp=-1;showMsg(d.name+' virou sopa! Recompensa: '+REWARD[e.type]+(allBosses()?' Era o último! Já não sobra um único monstro.':' Fala com o Sérgio Miguel, na Praia da Tocha, para saberes o que vem a seguir.'),10);if(allBosses()&&!flags.ended)endT=5;save()}}
+      applyStats();pl.hp=pl.maxHp;lastHp=-1;showMsg(d.name+' virou sopa! Recompensa: '+REWARD[e.type]+(allBosses()?' Era o último! Já não sobra um único monstro.':' Fala com o Sérgio Miguel, na Praia da Tocha, para saberes o que vem a seguir.'),10);if(allBosses()&&!flags.ended)endT=5;duelT=4.5;save()}}
   return true}
 function liveLines(n){const o=[];for(const l of n.lines){if(typeof l==='string')o.push(l);else{const off=l[1]==='*'?allBosses():gone[l[1]];if(!off)o.push(n.who+': '+l[0]);else if(l[2])o.push(n.who+': '+l[2])}}return o.length?o:[n.who+': Olá!']}
 function dadTalk(where){pl.hp=pl.maxHp;
@@ -863,7 +871,7 @@ addEventListener('mousemove',e=>{if(joy.id==='m')joyMove(e.clientX,e.clientY)});
 addEventListener('mouseup',()=>{if(joy.id==='m')joyReset();releaseButtons()});
 for(const[el,k]of[[bA,'a'],[bB,'b'],[bPee,'pee'],[bPoop,'poop']]){const dn=e=>{e.preventDefault();held[k]=true;el.classList.add('down')},up=()=>{held[k]=false;el.classList.remove('down')};
   el.addEventListener('touchstart',dn,{passive:false});el.addEventListener('touchend',up);el.addEventListener('touchcancel',up);el.addEventListener('mousedown',dn);el.addEventListener('mouseleave',up)}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey)return;keys[k]=true;if(k==='e'&&!document.getElementById('title').classList.contains('on'))togglePanel();if(k==='f'&&!e.repeat)ctxAct();if(k==='g'&&!e.repeat)bbStart();if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey)return;keys[k]=true;if(k==='e'&&!document.getElementById('title').classList.contains('on'))togglePanel();if(k==='f'&&!e.repeat)ctxAct();if(k==='g'&&!e.repeat)bbStart();if(k==='q'&&!e.repeat)broomToggle();if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Meta'||e.key==='Control'||e.key==='Alt')for(const k in keys)keys[k]=false});
 addEventListener('blur',resetInput);document.addEventListener('visibilitychange',resetInput);
 for(const ev of['gesturestart','contextmenu','dblclick'])document.addEventListener(ev,e=>e.preventDefault());
@@ -872,6 +880,8 @@ function updateButtons(){const F=FORMS[pl.form],r=pl.bb&&pl.bb.ride;bA.textConte
 const horse={x:54*T+8,y:34*T+12,hx:54*T+8,hy:34*T+12,dir:2,cd:0,clop:0};
 function dismount(home){if(!pl.horse)return;pl.horse=false;horse.cd=.6;if(home){horse.x=horse.hx;horse.y=horse.hy;horse.dir=2}else{horse.x=pl.x;horse.y=pl.y;horse.dir=pl.dir}}
 let peeSpot=null,nearBoat=null,landAt=null,bbAt=null,bbOn=false;
+const bBroom=document.getElementById('bBroom');let broomOn=false,broomTxt='';function broomToggle(){if(paused||!flags.broom)return;if(pl.broom){pl.broom=false;puff(pl.x,pl.y-2,'#f2c23a',8);sfx('door');return}if(inside!==null||pl.boat||pl.bb||pl.horse||pl.fish)return;pl.broom=true;puff(pl.x,pl.y-4,'#8b5cf6',14,70);sfx('whoosh')}
+bBroom.addEventListener('click',()=>broomToggle());
 const bBB=document.getElementById('bBB');bBB.addEventListener('click',()=>bbStart());
 /* ondas: linhas de rebentação que avançam do largo para a praia, ligeiramente inclinadas para se poder correr ao longo delas */
 function waveX(w,py){return w.x+Math.sin(py*.045+w.ph)*3+(py-w.cy)*.1}
@@ -884,7 +894,7 @@ function bbEndRide(wipe){const b=pl.bb;if(!b||!b.ride)return;b.ride=null;updateB
   if(pts>=300){pl.rush=Math.max(pl.rush,20);pl.bladder=1}b.pts=0;b.n=0;b.mult=1;b.last='';beep(wipe?120:660,.15,wipe?'sawtooth':'square')}
 function bbTrick(type){const b=pl.bb;if(!b||!b.ride||b.trick)return;b.trick={type,t:type==='rollo'?.5:.7,T:type==='rollo'?.5:.7};beep(type==='rollo'?700:880,.08)}
 function ctxAct(){if(paused)return;
-  if(ctxMode==='Montar'){pl.horse=true;pl.x=horse.x;pl.y=horse.y;pl.kx=pl.ky=0;pl.fish=null;if(pl.form==='ghost')setForm('kid');puff(pl.x,pl.y-6,'#f1df9f',10);sfx('neigh');if(!flags.rode){flags.rode=1;showMsg('Upa! A cavalo andas quase ao dobro da velocidade. Toca em Desmontar para descer.',4)}return}
+  if(ctxMode==='Montar'){pl.broom=false;pl.horse=true;pl.x=horse.x;pl.y=horse.y;pl.kx=pl.ky=0;pl.fish=null;if(pl.form==='ghost')setForm('kid');puff(pl.x,pl.y-6,'#f1df9f',10);sfx('neigh');if(!flags.rode){flags.rode=1;showMsg('Upa! A cavalo andas quase ao dobro da velocidade. Toca em Desmontar para descer.',4)}return}
   if(ctxMode==='Desmontar'){dismount();puff(pl.x,pl.y-4,'#f1df9f',6);sfx('door');return}
   if(ctxMode==='Embarcar'&&nearBoat){const b=nearBoat;let x=b.tx;while(x>2&&ground[I(x,b.ty)]!==3)x--;x=Math.max(2,x-1);b.o.gone=true;for(const i of b.tiles)solid[i]=0;pl.boat=b;pl.x=x*T+8;pl.y=b.ty*T+12;pl.dir=2;pl.kx=pl.ky=0;if(pl.form==='ghost')setForm('kid');puff(pl.x,pl.y,'#cfeaff',12);beep(300,.1,'sine',.05);showMsg('Ao largo! Toca em Pescar onde quiseres. Para voltar, encosta à areia e toca em Desembarcar.',5);return}
   if(ctxMode==='Sair da água'&&landAt){pl.x=landAt[0]*T+8;pl.y=landAt[1]*T+12;pl.bb=null;updateButtons();puff(pl.x,pl.y,'#f1df9f',8);beep(260,.08,'sine',.05);return}
@@ -915,6 +925,16 @@ function shoot(e,nx,ny,spd,dmg,spr,o){if(Math.hypot(e.x-pl.x,e.y-pl.y)<170)sfx('
 function summon(e,type,n){for(let k=0;k<n;k++){const a=k/n*6.28+1,f=mkFoe(type,e.x+Math.cos(a)*24,e.y+Math.sin(a)*24,true);f.hx=e.hx;f.hy=e.hy;enemies.push(f);puff(f.x,f.y-6,'#fff',6)}}
 /* Um cérebro por monstro. Define a velocidade em v e pode disparar. */
 const AI={
+  // Sérgio Miguel: duelo de espada depois de cada chefe. Persegue, dá estocadas com aviso e investe de longe; a meio da vida fica mais rápido e atira faíscas.
+  sergio(e,c,v){const fast=e.hp<EN.sergio.hp/2;
+    if(e.st===4){if(e.stT<=0)e.st=0;return} // a recuperar o fôlego: é a altura de lhe bater
+    if(e.st===1){if(e.stT<=0){e.st=4;e.stT=fast?.45:.7;sfx('swing3');fxs.push({ring:1,x:e.x,y:e.y-4,r:26,t:.2,T:.2,col:'#e8eef8'});if(c.d<28)hurtPlayer(2,c.nx,c.ny)}return}
+    if(e.st===2){if(e.stT<=0){e.st=3;e.stT=.32;sfx('dash')}return}
+    if(e.st===3){v.x=e.ax*230;v.y=e.ay*230;if(c.d<16)hurtPlayer(2,e.ax,e.ay);if(e.stT<=0){e.st=4;e.stT=fast?.5:.8;e.cd=.3}return}
+    v.x=c.nx*c.sp*(fast?1.2:1);v.y=c.ny*c.sp*(fast?1.2:1);e.cd-=c.dt;e.lt=(e.lt||2)-c.dt;
+    if(c.d<24&&e.cd<=0){e.st=1;e.stT=fast?.3:.42;e.cd=fast?.7:1.1;say(e.x,e.y-26,'!','#ff4d5e');return}
+    if(c.d>40&&e.lt<=0){e.lt=fast?2.2:3.4;e.st=2;e.stT=.45;e.ax=c.nx;e.ay=c.ny;e.aim=[c.nx,c.ny];fxs.push({ring:1,x:pl.x,y:pl.y-3,r:16,t:.45,T:.45,col:'#ff4d5e'});
+      if(fast){const a0=Math.atan2(c.ny,c.nx);for(const o of[-.35,0,.35])shoot(e,Math.cos(a0+o),Math.sin(a0+o),110,1,SPR.bolt,{life:1.6})}}},
   // Gosma: burra. Salta a direito na tua direção, aos solavancos.
   slime(e,c,v){if(e.t%1<.45){v.x=c.nx*c.sp*2.3;v.y=c.ny*c.sp*2.3}},
   // Morcego: anda às voltas à distância e depois faz um voo picado.
@@ -1007,7 +1027,7 @@ function update(dt){
     for(const e of enemies)if(!e.dead&&Math.hypot(e.x-pl.x,e.y-pl.y)<EN[e.type].r+10)hurtEnemy(e,(F.b.dmg||3)+strength(),d.x,d.y,220);
     if(Math.random()<.6)parts.push({x:pl.x,y:pl.y-6,vx:0,vy:0,t:.2,col:'#d8c8b8'})}
   else{if(len){pl.dir=Math.abs(ix)>Math.abs(iy)?(ix<0?2:3):(iy<0?1:0);pl.walk+=dt*len}else pl.walk=0;
-    const sp=F.spd*(pl.rush>0?1.5:1)*(flags.bosses.captain?1.1:1)*(pl.slowT>0?.5:1)*((pl.sandT>0||flags.bosses.kaderudo)&&inside===null&&[2,21].includes(ground[I(Math.floor(pl.x/T),Math.floor((pl.y-3)/T))])?1.5:1);if(pl.bb){if(!pl.bb.ride){pl.vx=ix*44;pl.vy=iy*44;pmove(pl.vx*dt,pl.vy*dt,'sea')}}else if(pl.boat){const bs=pl.slowT>0?30:58;pl.vx=ix*bs;pl.vy=iy*bs;pmove(pl.vx*dt,pl.vy*dt,'sea')}else{const hs=pl.horse?1.85:1;pl.vx=ix*sp*hs;pl.vy=iy*sp*hs;pmove(pl.vx*dt,pl.vy*dt,!!F.phase);if(pl.horse&&(ix||iy)){horse.clop-=dt;if(horse.clop<=0){horse.clop=.16;sfx('clop')}}}}
+    const sp=F.spd*(pl.rush>0?1.5:1)*(flags.bosses.captain?1.1:1)*(pl.slowT>0?.5:1)*((pl.sandT>0||flags.bosses.kaderudo)&&inside===null&&[2,21].includes(ground[I(Math.floor(pl.x/T),Math.floor((pl.y-3)/T))])?1.5:1);if(pl.bb){if(!pl.bb.ride){pl.vx=ix*44;pl.vy=iy*44;pmove(pl.vx*dt,pl.vy*dt,'sea')}}else if(pl.boat){const bs=pl.slowT>0?30:58;pl.vx=ix*bs;pl.vy=iy*bs;pmove(pl.vx*dt,pl.vy*dt,'sea')}else{const hs=pl.broom?2.3:pl.horse?1.85:1;if(pl.broom&&(ix||iy)&&Math.random()<.4)parts.push({x:pl.x-DIRS[pl.dir].x*10+(Math.random()-.5)*4,y:pl.y-8+(Math.random()-.5)*4,vx:0,vy:8,t:.4,col:Math.random()<.5?'#ffe14d':'#c9a2ff'});pl.vx=ix*sp*hs;pl.vy=iy*sp*hs;pmove(pl.vx*dt,pl.vy*dt,!!F.phase);if(pl.horse&&(ix||iy)){horse.clop-=dt;if(horse.clop<=0){horse.clop=.16;sfx('clop')}}}}
   if(Math.abs(pl.kx)+Math.abs(pl.ky)>4){move(pl,pl.kx*dt,pl.ky*dt,pl.boat||pl.bb?'sea':!!F.phase);pl.kx*=.82;pl.ky*=.82}
   pl.aCd-=dt;pl.bCd-=dt;pl.inv-=dt;pl.poopCd-=dt;pl.rush-=dt;pl.stink-=dt;pl.shield-=dt;pl.fire-=dt;pl.revive-=dt;pl.slowT-=dt;pl.luck-=dt;pl.sandT-=dt;pl.bait-=dt;pl.feast-=dt;if(pl.feast>0){pl.feastT+=dt;if(pl.feastT>2){pl.feastT=0;if(pl.hp<pl.maxHp){pl.hp=Math.min(pl.maxHp,pl.hp+1);say(pl.x,pl.y-20,'+1','#ecc98a')}}}
   // ondas
@@ -1048,7 +1068,7 @@ function update(dt){
   // zonas, lava
   if(inside===null){let z='';for(const q of zones)if(ftx>=q[1]&&ftx<=q[3]&&fty>=q[2]&&fty<=q[4]){z=q[0];break}if(z!==zone){zone=z;if(z)showMsg(z,2.5)}
     safe=false;for(const q of SAFE)if(ftx>=q[0]&&ftx<=q[2]&&fty>=q[1]&&fty<=q[3]){safe=true;cp.x=q[4]*T+8;cp.y=q[5]*T+12;break}
-    if(isLava(ftx,fty)&&!F.phase&&!F.lava&&!flags.bosses.malagueta&&pl.fire<=0&&pl.dashT<=0){pl.lavaT-=dt;if(pl.lavaT<=0){pl.lavaT=.55;pl.hp-=1;shake=.15;puff(pl.x,pl.y-4,'#ffb02e',10,60);beep(180,.12,'sawtooth');say(pl.x,pl.y-20,'QUEIMA!','#ffb02e');if(pl.hp<=0)faint()}}else pl.lavaT=Math.min(pl.lavaT,.15)}
+    if(isLava(ftx,fty)&&!pl.broom&&!F.phase&&!F.lava&&!flags.bosses.malagueta&&pl.fire<=0&&pl.dashT<=0){pl.lavaT-=dt;if(pl.lavaT<=0){pl.lavaT=.55;pl.hp-=1;shake=.15;puff(pl.x,pl.y-4,'#ffb02e',10,60);beep(180,.12,'sawtooth');say(pl.x,pl.y-20,'QUEIMA!','#ffb02e');if(pl.hp<=0)faint()}}else pl.lavaT=Math.min(pl.lavaT,.15)}
   // pesca
   if(pl.fish){const f=pl.fish;f.t-=dt;if(f.t<.6){if(!f.bite){f.bite=1;say(pl.x,pl.y-22,'!','#ffe14d');beep(1000,.1)}if(Math.random()<.4)parts.push({x:f.x+(Math.random()-.5)*6,y:f.y,vx:0,vy:-20,t:.2,col:'#cfeaff'})}if(f.t<=0)catchFish()}
   // horta e fruta
@@ -1067,6 +1087,8 @@ function update(dt){
   if(horse.cd>0)horse.cd-=dt;if(pl.horse){cm=pl.fish?cm:'Desmontar';bbAt=null}else if(!pl.boat&&!pl.bb&&!pl.fish&&inside===null&&horse.cd<=0&&Math.hypot(horse.x-pl.x,horse.y-pl.y)<22)cm='Montar';
   if(cm!==ctxMode){ctxMode=cm;bCtx.textContent=cm;bCtx.classList.toggle('on',!!cm)}
   if(!!bbAt!==bbOn){bbOn=!!bbAt;bBB.classList.toggle('on',bbOn)}
+  if(pl.broom&&(inside!==null||pl.boat||pl.bb||pl.horse))pl.broom=false;
+  {const bo=!!flags.broom&&(pl.broom||(inside===null&&!pl.boat&&!pl.bb&&!pl.horse&&!pl.fish)),bt=pl.broom?'Pousar':'Vassoura';if(bo!==broomOn){broomOn=bo;bBroom.classList.toggle('on',bo)}if(bt!==broomTxt){broomTxt=bt;bBroom.textContent=bt}}
   // duração da transformação
   if(pl.form!=='kid'){pl.formT-=dt;if(F.regen){pl.regen+=dt;if(pl.regen>2.5){pl.regen=0;if(pl.hp<pl.maxHp){pl.hp=Math.min(pl.maxHp,pl.hp+1);say(pl.x,pl.y-20,'+1','#a7f070')}}}
     if(pl.formT<=0){setForm('kid');showMsg('O efeito da sopa passou.',2.5)}}
@@ -1108,7 +1130,7 @@ function update(dt){
     if(e.ret){ // desistiu: volta para casa e ignora o jogador (não recupera vida)
       e.retT+=dt;v.x=hx/hd*sp*1.4;v.y=hy/hd*sp*1.4;e.charge=0;e.st=0;
       if(hd<12||e.retT>7){if(hd>=12){puff(e.x,e.y-6,'#fff',6);e.x=e.hx;e.y=e.hy}e.ret=false;e.chaseT=0;e.calm=1.5}}
-    else{const sees=inside===null&&!safe&&(!pl.bb||e.type==='polvo')&&pl.form!=='ghost'&&e.calm<=0&&d<(e.aggro?d0.sight*1.5:d0.sight);
+    else{const sees=inside===null&&(!safe||e.type==='sergio')&&(!pl.bb||e.type==='polvo')&&pl.form!=='ghost'&&e.calm<=0&&d<(e.aggro?d0.sight*1.5:d0.sight);
       if(sees&&!e.aggro)say(e.x,e.y-18,'!','#ff4d5e');e.aggro=sees;
       if(sees){e.chaseT+=dt;
         if(hd>d0.leash||e.chaseT>d0.patience){e.ret=true;e.retT=0;e.aggro=false;say(e.x,e.y-18,'?','#fff')}
@@ -1133,7 +1155,7 @@ function update(dt){
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;if(p.t<=0)parts.splice(i,1)}
   for(let i=fxs.length-1;i>=0;i--){fxs[i].t-=dt;if(fxs[i].t<=0)fxs.splice(i,1)}
   for(let i=texts.length-1;i>=0;i--){texts[i].t-=dt;texts[i].y-=14*dt;if(texts[i].t<=0)texts.splice(i,1)}
-  if(endT>0){endT-=dt;if(endT<=0)theEnd()}
+  duelTick(dt);if(endT>0&&duelT<=0&&!duelFoe()){endT-=dt;if(endT<=0)theEnd()}
   if(flags.ended&&inside===null&&Math.abs(pl.x-25*T)<240&&Math.abs(pl.y-25*T)<170&&Math.random()<.5)parts.push({x:20*T+Math.random()*10*T,y:20*T+Math.random()*4*T,vx:(Math.random()-.5)*20,vy:60+Math.random()*30,t:1.6,col:['#ff4d5e','#ffe14d','#73eff7','#a7f070','#f29ad8'][Math.floor(Math.random()*5)]});
   if(shake>0)shake-=dt;
 }
@@ -1179,7 +1201,7 @@ function render(){
   for(const p of plots)if(p.crop&&vis(p.x,p.y)){const s=p.grow>=1?ITEMS[p.crop].spr:SPR.sprout[p.grow<.5?0:1];list.push({spr:s,x:p.x-(s.width>>1),y:p.y-s.height+3,by:p.y-3})}
   for(const p of poops){let s=p.mega?SPR.poopBig:SPR.poop;if(p.t<.9&&Math.floor(time*14)&1)s=white(s);list.push({spr:s,x:p.x-(s.width>>1),y:p.y-s.height+2,by:p.y-1})}
   for(const p of pickups)if(p.alive&&vis(p.x,p.y))list.push({spr:ITEMS[p.item].spr,x:p.x-6,y:p.y-11+(p.drop?Math.round(Math.sin(time*5+p.x)*1.5):0),by:p.y-3,sh:1,sx:p.x,sy:p.y});
-  for(const n of npcs)if(vis(n.x,n.y)){if(n.cast){list.push({spr:SPR.xicoRod,x:n.x-21,y:n.y-24,by:n.y});continue}const sp=n.sprs[pl.y>n.y+4?0:pl.x<n.x-10?2:pl.x>n.x+10?3:0][0];list.push({spr:sp,x:n.x-9,y:n.y-sp.height+2,by:n.y})};
+  for(const n of npcs)if(vis(n.x,n.y)){if(n.cast){list.push({spr:SPR.xicoRod,x:n.x-21,y:n.y-24,by:n.y});continue}const sp=n.sprs[pl.y>n.y+4?0:pl.x<n.x-10?2:pl.x>n.x+10?3:0][0];list.push({spr:sp,x:n.x-(sp.width>>1),y:n.y-sp.height+2,by:n.y})};
   if(inside===null)for(const c of cars)if(vis(c.x,c.y)){const s=c.h?SPR.cars[c.k%6][c.dir>0?0:1]:SPR.carsV[c.k%6];if(c.pos>(c.h?104:28)*T&&c.pos<(c.h?147:65)*T)list.push({spr:s,x:c.x-(s.width>>1),y:c.y-s.height+2,by:c.y,sh:1,sx:c.x,sy:c.y,sw:c.h?24:12})}
 
   for(const e of enemies)if(e.type==='polvo'&&!e.dead&&e.under&&inside===null&&vis(e.x,e.y)){const x=Math.round(e.x)-cx,y=Math.round(e.y)-cy,w=Math.round(Math.sin(time*1.5)*2);v.fillStyle='rgba(60,20,70,.4)';v.fillRect(x-14-w,y-8,28+2*w,12);v.fillRect(x-10-w,y-12,20+2*w,20);v.fillRect(x-18-w,y-3,36+2*w,4);if(Math.random()<.08)parts.push({x:e.x+(Math.random()-.5)*20,y:e.y-4,vx:0,vy:-14,t:.7,col:'#cfeaff'})}
@@ -1200,6 +1222,7 @@ function render(){
       case'velhinho':s=SPR.velhinho[wf];if(e.downT>0)sq=20;break;
       case'malagueta':s=SPR.malagueta[e.dir===2?1:0][Math.floor(e.t*5)&1];yo=-12;break;
       case'kaderudo':s=SPR.kaderudo[e.moving?Math.floor(e.t*8)&1:0];break;
+      case'sergio':s=SPR.sergioS[e.dir][wf];break;
       case'oscar':s=SPR.oscar[Math.floor(e.t*3)%3];yo=-4+Math.round(Math.sin(e.t*3)*2);break;
       default:s=SPR.boss;sq=Math.round(Math.sin(e.t*3)*2)}
     if(e.aim){v.fillStyle='#ff4d5e';for(let k=1;k<16;k++)if((k+Math.floor(time*20))&1)v.fillRect(Math.round(e.x+e.aim[0]*k*8)-cx,Math.round(e.y-7+e.aim[1]*k*8)-cy,1,1)}
@@ -1216,11 +1239,12 @@ function render(){
     if(!vflip&&!(pl.inv>0&&Math.floor(time*16)&1)){const s=SPR[pl.form][d][0];list.push({spr:s,x:pl.x-9,y:pl.y-19+yo,by:pl.y,crop:16,pin:1})}
     else if(vflip)list.push({spr:SPR.bbH,x:pl.x-(SPR.bbH.width>>1),y:pl.y-9+yo,by:pl.y,pin:1})}
   if(inside===null&&!pl.horse&&vis(horse.x,horse.y)){const s=SPR.horse[horse.dir][0];list.push({spr:s,x:horse.x-(s.width>>1),y:horse.y-s.height+3,by:horse.y-1,sh:1,sx:horse.x,sy:horse.y,sw:16})}
-  const gal=pl.horse?(pl.walk?Math.floor(time*10)&1:0):0,hop=pl.horse?(pl.dir===0?14:8)+(pl.walk?gal:0):0;
+  const gal=pl.horse?(pl.walk?Math.floor(time*10)&1:0):0,hop=pl.broom?8+Math.round(Math.sin(time*5)):pl.horse?(pl.dir===0?14:8)+(pl.walk?gal:0):0;
+  if(pl.broom){const s=SPR.broom[pl.dir],d=pl.dir;list.push({spr:s,x:pl.x-(s.width>>1)+(d===2?3:d===3?-3:0),y:pl.y-hop-(d<2?4:1),by:d===1?pl.y-1:pl.y+1,pin:1})}
   if(pl.horse){const s=SPR.horse[pl.dir][gal];list.push({spr:s,x:pl.x-(s.width>>1),y:pl.y-s.height+3,by:pl.dir===0?pl.y+1:pl.y-1,sh:1,sx:pl.x,sy:pl.y,sw:16,pin:1})}
   const bobB=pl.boat?Math.round(Math.sin(time*3)):0;
   if(pl.boat){const v_=pl.dir<2,s=pl.boat.set['durl'[pl.dir]];list.push({spr:s,x:pl.x-(s.width>>1),y:(v_?pl.y-4-(s.height>>1):pl.y-s.height+9)+bobB,by:pl.y-1,pin:1})}
-  if(!pl.bb&&!(pl.inv>0&&Math.floor(time*16)&1)){const fr=pl.walk&&!pl.boat&&!pl.horse?1+(Math.floor(pl.walk*9)&1):0,s=SPR[pl.form][pl.dir][fr],g=pl.form==='ghost';
+  if(!pl.bb&&!(pl.inv>0&&Math.floor(time*16)&1)){const fr=pl.walk&&!pl.boat&&!pl.horse&&!pl.broom?1+(Math.floor(pl.walk*9)&1):0,s=SPR[pl.form][pl.dir][fr],g=pl.form==='ghost';
     list.push({spr:s,x:pl.x-9,y:pl.y-18+(g?Math.round(Math.sin(time*4)*1.5)-2:0)+(pl.boat?bobB:0)-hop,by:pl.y,crop:pl.boat?16:pl.horse?(pl.dir===0?13:pl.dir===1?17:15):0,sh:pl.boat||pl.horse?0:1,sx:pl.x,sy:pl.y,alpha:g?.8:1,pin:1})}
   list.sort((a,b)=>a.by-b.by);
   for(const o of list){
@@ -1306,12 +1330,17 @@ const titleEl=document.getElementById('title'),menuMain=document.getElementById(
 document.getElementById('contBtn').style.display=hasSave?'':'none';
 document.getElementById('imgAfonso').src=icon(SPR.afonso[0][0]);document.getElementById('imgAmelia').src=icon(SPR.amelia[0][0]);
 
-let endT=0;
+let endT=0,duelT=0;
+function duelFoe(){return enemies.find(e=>e.type==='sergio'&&!e.dead)}
+function duelTick(dt){if(duelT<=0)return;duelT-=dt;if(duelT>.01)return;duelT=.01; // espera por terra firme
+  const tx=Math.floor(pl.x/T),ty=Math.floor((pl.y-3)/T);if(inside!==null||pl.boat||pl.bb||paused||isLava(tx,ty)||ground[I(tx,ty)]===3)return;
+  let sx=pl.x,sy=pl.y,ok=false;for(const[dx,dy]of[[44,0],[-44,0],[0,44],[0,-44],[32,32],[-32,32],[32,-32],[-32,-32]]){const x=pl.x+dx,y=pl.y+dy,gx=Math.floor(x/T),gy=Math.floor(y/T);if(!boxBlocked(x,y,false)&&ground[I(gx,gy)]!==3&&ground[I(gx,gy)]!==9){sx=x;sy=y;ok=true;break}}if(!ok)return;
+  duelT=0;const f=mkFoe('sergio',sx,sy,true);f.aggro=true;f.st=4;f.stT=1.8;f.cd=.4;enemies.push(f);puff(sx,sy-8,'#fff',26,100);sfx('jingle');pl.hp=pl.maxHp;lastHp=-1;showMsg('Sérgio Miguel: Belo combate! Agora é comigo, de espada na mão. Em guarda! (Corações cheios.)',5)}
 const PARTY=[[22,22],[24,22],[26,22],[28,22],[21,24],[21,26],[22,28],[24,28],[26,28],[28,28],[28,26],[21,22],[21,28],[29,24]];
 const CHEER=['Viva a sopa!','Já se pode ir ao bosque apanhar cogumelos sem levar com uma gosma!','Hoje a caldeirada é por conta da casa.','Nunca pensei ver a praia tão cheia.','Um brinde ao Sérgio Miguel!','Amanhã não há escola. Hoje também não.','Finalmente posso dormir descansado.','Quem diria, tudo por causa de uma sopa.'];
 function partyOn(){let k=0;for(const n of npcs){if(n.dad||n.party)continue;const sp=PARTY[k++];if(!sp)break;solid[I(Math.floor(n.x/T),Math.floor((n.y+2)/T)-1)]=0;n.x=sp[0]*T+8;n.y=(sp[1]+1)*T-2;solid[I(sp[0],sp[1])]=1;n.party=true;n.cast=0;
     const who=n.who||'Alguém';n.lines=[who+': '+CHEER[k%CHEER.length]].concat(n.lines||[]);n.n=0}}
-function theEnd(){flags.ended=true;leaveBoat();dismount(true);pl.bb=null;if(pl.form!=='kid')setForm('kid');inside=null;pl.x=START.x;pl.y=START.y;pl.dir=1;pl.kx=pl.ky=0;pl.hp=pl.maxHp;lastHp=-1;partyOn();updateButtons();save();
+function theEnd(){flags.ended=true;leaveBoat();dismount(true);pl.broom=false;pl.bb=null;if(pl.form!=='kid')setForm('kid');inside=null;pl.x=START.x;pl.y=START.y;pl.dir=1;pl.kx=pl.ky=0;pl.hp=pl.maxHp;lastHp=-1;partyOn();updateButtons();save();
   document.getElementById('endText').textContent='Não sobra um único monstro. A terra toda juntou-se no centro da Praia da Tocha para festejar à volta do caldeirão.';
   document.getElementById('endStats').textContent='Chefes: 8/8 · Receitas: '+Object.keys(recipes).filter(k=>SOUPS[k]).length+'/'+Object.keys(SOUPS).length+' · Recorde de bodyboard: '+(flags.bbBest||0)+' · Corações: '+pl.maxHp/2;
   document.getElementById('endCard').classList.add('on');paused=true;resetInput();beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300)}
