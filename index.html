@@ -477,7 +477,7 @@ const ground=new Uint8Array(MWT*MH),solid=new Uint8Array(MWT*MH),reach=new Uint8
 const objs=[],pickups=[],enemies=[],chests=[],npcs=[],pots=[],signs=[],plots=[],plotAt=new Map(),fruitTrees=[],poops=[],rooms=[],doors=new Map(),tstones=[],tsAt=new Map(),treeAt=new Map(),felled=[],cars=[],fires=[],papers=[],boats=[];
 const FAMILY={king:['slime'],captain:['skel'],mecha:['robot','rat'],polvo:['gull'],velhinho:['mumia'],malagueta:['drake'],oscar:['bat'],kaderudo:['crab']},SEEDS_OF={king:['goo'],captain:['bone'],mecha:['battery','sock'],polvo:[],velhinho:['ligadura'],malagueta:['escama'],oscar:['batwing'],kaderudo:['seaweed']},gone={};
 const BOSSES=['king','captain','mecha','polvo','velhinho','malagueta','kaderudo','oscar'];
-const zones=[['Covil do Rei Polvo',-13,49,-1,63],['Dunas do Kaderudo',11,54,19,62],['Clareira do Óscar',71,95,81,105],['Vilamar',50,16,76,38],['Praia da Tocha',8,14,34,33],['Costa de Lavos',5,75,37,96],['Cantanhede',104,28,146,64],['Cemitério dos Marinheiros',37,89,56,108],['Bosque do Resmungão',78,5,90,16],['Ruínas Antigas',63,56,77,68]];
+const zones=[['Covil do Rei Polvo',-7,49,7,63],['Dunas do Kaderudo',11,54,19,62],['Clareira do Óscar',71,95,81,105],['Vilamar',50,16,76,38],['Praia da Tocha',8,14,34,33],['Costa de Lavos',5,75,37,96],['Cantanhede',104,28,146,64],['Cemitério dos Marinheiros',37,89,56,108],['Bosque do Resmungão',78,5,90,16],['Ruínas Antigas',63,56,77,68]];
 const I=(x,y)=>y*MWT+x+OX;
 const START={x:0,y:0},shoreX=new Float32Array(WH),waves=[];let waveT=0;
 function addObj(spr,tx,ty,sol,extra){const o=Object.assign({spr,x:tx*T+8-(spr.width>>1),y:(ty+1)*T-spr.height+1,by:(ty+1)*T-2},extra);objs.push(o);if(sol)solid[I(tx,ty)]=1;return o}
@@ -651,7 +651,7 @@ function gen(){
   scatter(3,(x,y,g)=>isF(g)&&dist(x,y,125,46)<36,pack);
   scatter(6,(x,y,g)=>g===12&&x>=138&&y>=34,(x,y)=>foe('robot',x,y));
   scatter(3,(x,y,g)=>g===12&&y<36&&x>=114&&x<136,(x,y)=>foe('robot',x,y));
-  foe('king',84,10);foe('captain',50,99);foe('mecha',142,47);foe('polvo',-7,56);foe('velhinho',70,64);foe('malagueta',141,89);foe('kaderudo',15,58);foe('oscar',76,100);
+  foe('king',84,10);foe('captain',50,99);foe('mecha',142,47);foe('polvo',1,56);foe('velhinho',70,64);foe('malagueta',141,89);foe('kaderudo',15,58);foe('oscar',76,100);
   for(let y=0;y<WH;y++){let x=-OX;while(x<MW&&ground[I(x,y)]===3)x++;shoreX[y]=x*T}
   // trânsito
   let k=0;for(const y of[36,46,56]){cars.push({h:1,dir:1,base:y,pos:(106+k*5)*T,spd:46,k:k++,honk:0});cars.push({h:1,dir:1,base:y,pos:(130+k*2)*T,spd:46,k:k++,honk:0});cars.push({h:1,dir:-1,base:y,pos:(140-k*3)*T,spd:50,k:k++,honk:0})}
@@ -834,7 +834,7 @@ function dadTalk(where){pl.hp=pl.maxHp;
   if(!flags.met||!recipes.caldeirada||!recipes.stink){const first=!flags.met;flags.met=true;recipes.tomato=recipes.wolf=recipes.caldeirada=recipes.stink=1;save();
     return'Sérgio Miguel: '+(first?'Olá! Chega-te cá. ':'')+'Os monstros andam a estragar a sopa por toda a terra. Ensino-te as quatro primeiras receitas: Sopa de Tomate, Estufado de Lobisomem, Caldeirada e Guisado Fedorento. Cozinha aqui no caldeirão, é o único que há. As outras receitas estão em papéis nas mesas de cozinha das casas e em baús.'}
   if(flags.ended){save();return'Sérgio Miguel: Não sobra um único monstro. A terra toda veio festejar para a Praia da Tocha. Foste tu que fizeste isto. (Corações cheios.)'}
-  const b=flags.bosses,left=BOSSES.filter(k=>!b[k]),HINT={king:'O Velho Resmungão está num bosque a nordeste de Vilamar: segue a estrada para este, passa Vilamar e apanha o trilho para norte.',captain:'O Capitão Barba-de-Osso está no Cemitério dos Marinheiros, depois da Costa de Lavos: desce pela estrada da costa e vira para este.',mecha:'O Presidente Mecha está ao fundo de Cantanhede, do lado este. Os lasers dele apontam para onde vais, por isso anda aos ziguezagues.',polvo:'O Rei Polvo anda ao largo, a meio caminho entre a Praia da Tocha e a Costa de Lavos. Só aparece a quem vai de barco.',kaderudo:'O Kaderudo das Dunas é um caranguejo gigante que ronda as dunas entre a Praia da Tocha e a Costa de Lavos. Distrai-se com o cheiro a xixi.',velhinho:'Nas Ruínas Antigas mora o Velhinho, uma múmia que se levanta três vezes depois de cair.',oscar:'A meio caminho de Cantanhede há um trilho para sul que vai dar à clareira do Óscar, um fantasma que atira pão duro. Só lhe acertas logo a seguir a ele atirar.',malagueta:'A Dona Malagueta voa por cima da lava a sul de Cantanhede. Leva coisas que atirem.'};
+  const b=flags.bosses,left=BOSSES.filter(k=>!b[k]),HINT={king:'O Velho Resmungão está num bosque a nordeste de Vilamar: segue a estrada para este, passa Vilamar e apanha o trilho para norte.',captain:'O Capitão Barba-de-Osso está no Cemitério dos Marinheiros, depois da Costa de Lavos: desce pela estrada da costa e vira para este.',mecha:'O Presidente Mecha está ao fundo de Cantanhede, do lado este. Os lasers dele apontam para onde vais, por isso anda aos ziguezagues.',polvo:'O Rei Polvo anda ao largo, a meio caminho entre a Praia da Tocha e a Costa de Lavos, em frente às dunas. Da praia vê-se a sombra dele debaixo de água, mas só vem à superfície para quem vai de barco ou de bodyboard.',kaderudo:'O Kaderudo das Dunas é um caranguejo gigante que ronda as dunas entre a Praia da Tocha e a Costa de Lavos. Distrai-se com o cheiro a xixi.',velhinho:'Nas Ruínas Antigas mora o Velhinho, uma múmia que se levanta três vezes depois de cair.',oscar:'A meio caminho de Cantanhede há um trilho para sul que vai dar à clareira do Óscar, um fantasma que atira pão duro. Só lhe acertas logo a seguir a ele atirar.',malagueta:'A Dona Malagueta voa por cima da lava a sul de Cantanhede. Leva coisas que atirem.'};
   const t='Faltam '+left.length+' de 8 chefes e podes ir pela ordem que quiseres. Quando um cai, os monstros dele desaparecem e ficas com as sementes do ingrediente. Uma ideia: '+HINT[left[Math.floor(time/7)%left.length]];
   save();return'Sérgio Miguel: Senta-te aqui um bocadinho e descansa. (Corações cheios.) '+t}
 /* árvores: cortar ou rebentar dá madeira; voltam a crescer passado um bocado */
@@ -868,7 +868,7 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Meta'||
 addEventListener('blur',resetInput);document.addEventListener('visibilitychange',resetInput);
 for(const ev of['gesturestart','contextmenu','dblclick'])document.addEventListener(ev,e=>e.preventDefault());
 bCtx.addEventListener('click',()=>ctxAct());
-function updateButtons(){const F=FORMS[pl.form];bA.textContent=pl.bb?'Rollo':F.a.name;bB.textContent=pl.bb?'360':F.b.name}
+function updateButtons(){const F=FORMS[pl.form],r=pl.bb&&pl.bb.ride;bA.textContent=r?'Rollo':F.a.name;bB.textContent=r?'360':F.b.name}
 const horse={x:54*T+8,y:34*T+12,hx:54*T+8,hy:34*T+12,dir:2,cd:0,clop:0};
 function dismount(home){if(!pl.horse)return;pl.horse=false;horse.cd=.6;if(home){horse.x=horse.hx;horse.y=horse.hy;horse.dir=2}else{horse.x=pl.x;horse.y=pl.y;horse.dir=pl.dir}}
 let peeSpot=null,nearBoat=null,landAt=null,bbAt=null,bbOn=false;
@@ -877,7 +877,7 @@ const bBB=document.getElementById('bBB');bBB.addEventListener('click',()=>bbStar
 function waveX(w,py){return w.x+Math.sin(py*.045+w.ph)*3+(py-w.cy)*.1}
 function bbStart(){if(paused||!bbAt||pl.bb||pl.boat||pl.horse)return;if(pl.form==='ghost')setForm('kid');pl.fish=null;pl.bb={ride:null,pts:0,n:0,mult:1,last:'',trick:null,wait:0};pl.x=bbAt[0]*T+8;pl.y=bbAt[1]*T+12;pl.kx=pl.ky=0;pl.dir=2;updateButtons();puff(pl.x,pl.y,'#cfeaff',10);beep(500,.06);
   showMsg('Rema para o largo e espera pela onda. Quando ela te apanhar, corre ao longo dela para cima e para baixo e faz manobras: Rollo e 360.',7)}
-function bbEndRide(wipe){const b=pl.bb;if(!b||!b.ride)return;b.ride=null;b.trick=null;b.wait=1.2;const pts=Math.round(b.pts);puff(pl.x,pl.y-2,'#ffffff',18,80);
+function bbEndRide(wipe){const b=pl.bb;if(!b||!b.ride)return;b.ride=null;updateButtons();b.trick=null;b.wait=1.2;const pts=Math.round(b.pts);puff(pl.x,pl.y-2,'#ffffff',18,80);
   let x=pl.x;while(x>T&&ground[I(Math.floor(x/T),Math.floor(pl.y/T))]!==3)x-=4;pl.x=x-4;
   const rec=pts>(flags.bbBest||0);if(rec){flags.bbBest=pts;save()}
   showMsg((wipe?'Caldo! ':'Onda surfada! ')+b.n+(b.n===1?' manobra, ':' manobras, ')+pts+' pontos.'+(rec&&pts>0?' Novo recorde!':' Recorde: '+(flags.bbBest||0)+'.'),4);
@@ -1015,15 +1015,15 @@ function update(dt){
   for(let i=waves.length-1;i>=0;i--){const w=waves[i];w.x+=w.spd*dt*(pl.bb&&pl.bb.ride===w?.5:1);if(w.x>shoreX[Math.max(0,Math.min(WH-1,Math.floor(w.cy/T)))]+70){if(pl.bb&&pl.bb.ride===w)bbEndRide(false);waves.splice(i,1)}}
   // bodyboard
   if(pl.bb){const b=pl.bb;b.wait-=dt;
-    if(!b.ride){if(b.wait<=0)for(const w of waves){const wx=waveX(w,pl.y);if(Math.abs(pl.y-w.cy)<190&&Math.abs(wx-pl.x)<5&&wx<shoreX[Math.floor(pl.y/T)]-22&&ix>-.3){b.ride=w;b.pts=0;b.n=0;b.mult=1;b.last='';say(pl.x,pl.y-20,'Onda!','#73eff7');beep(520,.1);break}}}
+    if(!b.ride){if(b.wait<=0)for(const w of waves){const wx=waveX(w,pl.y);if(Math.abs(pl.y-w.cy)<190&&Math.abs(wx-pl.x)<5&&wx<shoreX[Math.floor(pl.y/T)]-22&&ix>-.3){b.ride=w;b.pts=0;b.n=0;b.mult=1;b.last='';updateButtons();say(pl.x,pl.y-20,'Onda!','#73eff7');beep(520,.1);break}}}
     else{const w=b.ride,ny=pl.y+iy*88*dt,nty=Math.floor(ny/T);pl.x=waveX(w,pl.y)-2;
-      if(nty>=2&&nty<WH-2&&ground[I(Math.floor(pl.x/T),nty)]===3&&Math.abs(ny-w.cy)<188)pl.y=ny;
+      if(nty>=2&&nty<WH-2&&ground[I(Math.floor(pl.x/T),nty)]===3){if(Math.abs(ny-w.cy)<180)pl.y=ny;else if(iy&&Math.sign(iy)===Math.sign(ny-w.cy)){pl.y=ny+Math.sign(iy)*6;bbEndRide(false)}} // empurrar para lá da ponta da onda: sai dela e fica com os pontos
       b.pts+=Math.abs(iy)*88*dt*.4;pl.dir=3;if(Math.random()<.5)parts.push({x:pl.x-6,y:pl.y-2+(Math.random()-.5)*6,vx:-30,vy:0,t:.3,col:'#ffffff'});
       if((held.a||keys.z||keys.j)&&!b.trick)bbTrick('rollo');else if((held.b||keys.x||keys.k)&&!b.trick)bbTrick('360');
       if(b.trick){b.trick.t-=dt;if(b.trick.t<=0){const ty=b.trick.type,base=ty==='rollo'?100:150;if(b.last&&b.last!==ty)b.mult=Math.min(5,b.mult+1);b.last=ty;b.n++;b.pts+=base*b.mult;say(pl.x,pl.y-22,(ty==='rollo'?'Rollo! +':'360! +')+base*b.mult,'#ffe14d');b.trick=null}}
       const tx=Math.floor((pl.x+12)/T),ty=Math.floor(pl.y/T);if(ground[I(tx,ty)]!==3||pl.x>shoreX[ty]-14)bbEndRide(!!b.trick)}}
-  if(pl.bb){}else if(!pl.fish){if((held.a||keys.z||keys.j||keys[' '])&&pl.aCd<=0)attackA();
-    if((held.b||keys.x||keys.k)&&pl.bCd<=0&&pl.dashT<=0&&!(pl.boat&&F.b.dash))attackB()}
+  if(pl.bb&&pl.bb.ride){}else if(!pl.fish){if((held.a||keys.z||keys.j||keys[' '])&&pl.aCd<=0)attackA();
+    if((held.b||keys.x||keys.k)&&pl.bCd<=0&&pl.dashT<=0&&!((pl.boat||pl.bb)&&F.b.dash))attackB()}
   if(pl.fire>0&&Math.random()<.4)parts.push({x:pl.x+(Math.random()-.5)*8,y:pl.y-4-Math.random()*10,vx:0,vy:-30,t:.3,col:Math.random()<.5?'#ffb02e':'#e8591c'});
   // xixi e cocó
   if(pl.dry&&pl.bladder>.25)pl.dry=false;
@@ -1043,7 +1043,7 @@ function update(dt){
   for(let i=fires.length-1;i>=0;i--){const f=fires[i];if(time>f.until){objs.splice(objs.indexOf(f.o),1);pots.splice(pots.indexOf(f.p),1);fires.splice(i,1)}}
   // portas
   const ftx=Math.floor(pl.x/T),fty=Math.floor((pl.y-3)/T);
-  if(inside===null){const dr=doors.get(I(ftx,Math.floor((pl.y-6)/T)));if(dr){dismount();const rm=rooms[dr.room];rm.ret=dr;inside=dr.room;if(rm.name)showMsg(rm.name,2.5);pl.x=(rm.x0+5)*T+8;pl.y=(rm.y0+6)*T+10;pl.dir=1;pl.kx=pl.ky=0;projs.length=0;sfx('door');return}}
+  if(inside===null){const dr=doors.get(I(ftx,Math.floor((pl.y-6)/T)));if(dr&&pl.horse){if(!horse.warn||time-horse.warn>4){horse.warn=time;showMsg('Desmonta primeiro para entrares.',2)}}else if(dr){const rm=rooms[dr.room];rm.ret=dr;inside=dr.room;if(rm.name)showMsg(rm.name,2.5);pl.x=(rm.x0+5)*T+8;pl.y=(rm.y0+6)*T+10;pl.dir=1;pl.kx=pl.ky=0;projs.length=0;sfx('door');return}}
   else if(ground[I(ftx,fty)]===14){const rm=rooms[inside],rt=rm.ret||{x:cp.x,y:cp.y};inside=null;pl.x=rt.x;pl.y=rt.y;pl.dir=0;pl.kx=pl.ky=0;sfx('door');return}
   // zonas, lava
   if(inside===null){let z='';for(const q of zones)if(ftx>=q[1]&&ftx<=q[3]&&fty>=q[2]&&fty<=q[4]){z=q[0];break}if(z!==zone){zone=z;if(z)showMsg(z,2.5)}
@@ -1100,7 +1100,7 @@ function update(dt){
   const v={x:0,y:0},c={dt};
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],d0=EN[e.type];
     if(e.dead){if(e.temp)enemies.splice(i,1);else if(!e.boss&&!gone[e.type]&&time>e.back&&Math.hypot(e.hx-pl.x,e.hy-pl.y)>190){e.dead=false;e.hp=d0.hp;e.x=e.hx;e.y=e.hy;e.kx=e.ky=0;e.ret=false;e.rev=false;e.chaseT=0;e.st=0}continue}
-    if(e.type==='polvo'){e.under=!pl.boat;if(e.under){e.aggro=false;e.st=0;continue}} // o Rei Polvo só vem à superfície para quem vai de barco
+    if(e.type==='polvo'){e.under=!(pl.boat||pl.bb);if(e.under){e.aggro=false;e.st=0;continue}} // o Rei Polvo só vem à superfície para quem vai de barco ou de bodyboard
     e.t+=dt;e.flash-=dt;e.hurtT-=dt;e.slowT-=dt;e.fleeT-=dt;e.stT-=dt;e.calm-=dt;e.aim=null;
     if(e.downT>0){e.downT-=dt;e.moving=false;if(e.downT<=0)puff(e.x,e.y-8,'#e8dcc0',10);continue}
     const dx=pl.x-e.x,dy=pl.y-e.y,d=Math.hypot(dx,dy)||1,hx=e.hx-e.x,hy=e.hy-e.y,hd=Math.hypot(hx,hy)||1,sp=d0.spd*(e.slowT>0?.4:1);
@@ -1108,7 +1108,7 @@ function update(dt){
     if(e.ret){ // desistiu: volta para casa e ignora o jogador (não recupera vida)
       e.retT+=dt;v.x=hx/hd*sp*1.4;v.y=hy/hd*sp*1.4;e.charge=0;e.st=0;
       if(hd<12||e.retT>7){if(hd>=12){puff(e.x,e.y-6,'#fff',6);e.x=e.hx;e.y=e.hy}e.ret=false;e.chaseT=0;e.calm=1.5}}
-    else{const sees=inside===null&&!safe&&!pl.bb&&pl.form!=='ghost'&&e.calm<=0&&d<(e.aggro?d0.sight*1.5:d0.sight);
+    else{const sees=inside===null&&!safe&&(!pl.bb||e.type==='polvo')&&pl.form!=='ghost'&&e.calm<=0&&d<(e.aggro?d0.sight*1.5:d0.sight);
       if(sees&&!e.aggro)say(e.x,e.y-18,'!','#ff4d5e');e.aggro=sees;
       if(sees){e.chaseT+=dt;
         if(hd>d0.leash||e.chaseT>d0.patience){e.ret=true;e.retT=0;e.aggro=false;say(e.x,e.y-18,'?','#fff')}
@@ -1182,6 +1182,7 @@ function render(){
   for(const n of npcs)if(vis(n.x,n.y)){if(n.cast){list.push({spr:SPR.xicoRod,x:n.x-21,y:n.y-24,by:n.y});continue}const sp=n.sprs[pl.y>n.y+4?0:pl.x<n.x-10?2:pl.x>n.x+10?3:0][0];list.push({spr:sp,x:n.x-9,y:n.y-sp.height+2,by:n.y})};
   if(inside===null)for(const c of cars)if(vis(c.x,c.y)){const s=c.h?SPR.cars[c.k%6][c.dir>0?0:1]:SPR.carsV[c.k%6];if(c.pos>(c.h?104:28)*T&&c.pos<(c.h?147:65)*T)list.push({spr:s,x:c.x-(s.width>>1),y:c.y-s.height+2,by:c.y,sh:1,sx:c.x,sy:c.y,sw:c.h?24:12})}
 
+  for(const e of enemies)if(e.type==='polvo'&&!e.dead&&e.under&&inside===null&&vis(e.x,e.y)){const x=Math.round(e.x)-cx,y=Math.round(e.y)-cy,w=Math.round(Math.sin(time*1.5)*2);v.fillStyle='rgba(60,20,70,.4)';v.fillRect(x-14-w,y-8,28+2*w,12);v.fillRect(x-10-w,y-12,20+2*w,20);v.fillRect(x-18-w,y-3,36+2*w,4);if(Math.random()<.08)parts.push({x:e.x+(Math.random()-.5)*20,y:e.y-4,vx:0,vy:-14,t:.7,col:'#cfeaff'})}
   for(const e of enemies){if(e.dead||e.under||!vis(e.x,e.y))continue;let s,yo=0,sq=0;const wf=e.moving?1+(Math.floor(e.t*6)&1):0;
     switch(e.type){
       case'slime':s=SPR.slime;sq=e.t%1<.45&&e.moving?-2:Math.round(Math.sin(e.t*4));break;
