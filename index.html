@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1a1c2c">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Soup: prototype</title>
-<meta name="claude:search" content="Sopa é um protótipo jogável de um RPG 2D em pixel art, visto de cima, para iPad e iPhone, ao estilo dos jogos de aventura da Game Boy Advance. Escolhes entre o Afonso e a Amélia e exploras um mundo aberto com Vilamar, Praia da Tocha, Costa de Lavos, a cidade de Cantanhede e um campo de lava. Apanhas ingredientes, pescas, cultivas, cortas árvores, cozinhas sopas e bebes para te transformares em lobisomem, vampiro, fantasma, zombie ou dragão e lutar contra monstros e três chefes em tempo real. Soup game, top-down RPG.">
+<meta name="claude:search" content="Sopa é um protótipo jogável de um RPG 2D em pixel art, visto de cima, para iPad e iPhone, ao estilo dos jogos de aventura da Game Boy Advance. Escolhes entre o Afonso, a Amélia e o José Miguel e exploras um mundo aberto com Vilamar, Praia da Tocha, Costa de Lavos, a cidade de Cantanhede e um campo de lava. Apanhas ingredientes, pescas, cultivas, cortas árvores, cozinhas sopas e bebes para te transformares em lobisomem, vampiro, fantasma, zombie ou dragão e lutar contra monstros e três chefes em tempo real. Soup game, top-down RPG.">
 <style>
 :root{--ink:#1a1c2c;--paper:#fff6e0;--line:#e6d3a8;--accent:#d9433f;--green:#38b764;--muted:#7a6a55}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -119,8 +119,8 @@ body.menu #hud,body.menu #bagBtn,body.menu #msg,body.menu #stick,body.menu #stic
 .mbtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
 #menuChar{position:absolute;left:50%;bottom:calc(4vh + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);border:4px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);padding:12px 18px;text-align:center;width:min(440px,92vw)}
 #menuChar p{margin:4px 0}
-.chars{display:flex;gap:14px;justify-content:center;margin:10px 0}
-.chars button{background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);padding:10px 22px;font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chars{display:flex;gap:10px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.chars button{background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);padding:10px 14px;font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .chars img{width:63px;height:70px;image-rendering:pixelated}
 </style>
 <div id="title" class="on">
@@ -129,7 +129,7 @@ body.menu #hud,body.menu #bagBtn,body.menu #msg,body.menu #stick,body.menu #stic
   <div id="menuMain"><button class="mbtn go" id="contBtn">Continuar</button><button class="mbtn" id="newBtn">Novo jogo</button></div>
   <div id="menuChar" hidden>
     <p><b>Quem vai fazer a sopa?</b></p>
-    <div class="chars"><button data-char="afonso"><img id="imgAfonso" alt=""><span>Afonso</span></button><button data-char="amelia"><img id="imgAmelia" alt=""><span>Amélia</span></button></div>
+    <div class="chars"><button data-char="afonso"><img id="imgAfonso" alt=""><span>Afonso</span></button><button data-char="amelia"><img id="imgAmelia" alt=""><span>Amélia</span></button><button data-char="josemiguel"><img id="imgJose" alt=""><span>José Miguel</span></button></div>
     <button class="btn" id="backBtn">Voltar</button>
   </div>
 </div>
@@ -137,7 +137,8 @@ body.menu #hud,body.menu #bagBtn,body.menu #msg,body.menu #stick,body.menu #stic
 <script>
 'use strict';
 /* ===================== base ===================== */
-const T=16,MW=160,OX=16,MWT=MW+OX,MH=134,WH=112,K='#1a1c2c'; // OX: casas de mar a oeste de x=0 (x vai de -OX a MW-1)
+const lots=[];let lotT=0;
+const T=16,ME=160,MW=234,OX=16,MWT=MW+OX,MH=134,WH=112,K='#1a1c2c'; // OX: casas de mar a oeste de x=0 (x vai de -OX a MW-1)
 const PAL={k:K,w:'#f4f4f4',r:'#d9433f',R:'#9e2835',o:'#ef7d57',y:'#ffcd75',g:'#38b764',G:'#1f7a5c',l:'#a7f070',b:'#3b5dc9',B:'#41a6f6',p:'#5d275d',P:'#f29ad8',n:'#8a5a3a',N:'#5a3a22',t:'#ead4aa',s:'#94b0c2',S:'#566c86',c:'#73eff7',v:'#8b5cf6',d:'#333c57'};
 function rng(s){return()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)}
 function vnoise(x,y){const h=(a,b)=>{let n=Math.imul(a*374761393+b*668265263,1274126177);n^=n>>>13;return((Math.imul(n,1274126177)>>>0)%1000)/1000},x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,s=t=>t*t*(3-2*t),a=h(x0,y0),b=h(x0+1,y0),c=h(x0,y0+1),d=h(x0+1,y0+1);return a+(b-a)*s(fx)+(c-a)*s(fy)+(a-b-c+d)*s(fx)*s(fy)}
@@ -197,6 +198,7 @@ const hset=o=>set((d,f)=>human(o,d,f));
 const SPR={};
 const SKEL={skin:'#f4f4f4',shirt:'#f4f4f4',pants:'#d0d8e0',shoe:'#f4f4f4',ribs:1,bigEyes:1};
 SPR.afonso=hset({skin:'#f2c8a0',hair:'#7a4a2a',shirt:'#d9433f',pants:'#3b5dc9',shoe:'#333c57'});
+SPR.josemiguel=hset({skin:'#e8b88a',hair:'#1a1c2c',shirt:'#38b764',pants:'#566c86',shoe:'#7a4a2a'});
 SPR.amelia=hset({skin:'#f2c8a0',hair:'#3a2416',long:1,shirt:'#ffcd75',pants:'#8b5cf6',shoe:'#5d275d'});
 SPR.kid=SPR.afonso;
 SPR.wolf=hset({skin:'#8d7a6a',shirt:'#8d7a6a',belly:'#d8c8b8',pants:'#3b5dc9',shoe:'#8d7a6a',ears:1,tail:1,snout:'#d8c8b8',eye:'#ffcd75'});
@@ -215,6 +217,20 @@ SPR.xicoRod=(sp=>{const c=mk(30,26),x=c.getContext('2d');x.drawImage(sp,12,6);co
 SPR.rosa=hset({skin:'#f2c8a0',hair:'#3a2416',bun:1,shirt:'#f4f4f4',arm:'#d9433f',pants:'#d9433f',shoe:'#333c57'});
 SPR.egidio=hset({skin:'#e8b890',hair:'#c8ccd8',shirt:'#7a4a2a',belly:'#f4f4f4',arm:'#f4f4f4',pants:'#4a4a6a',shoe:K,mouth:'#c8ccd8'});
 SPR.sergioS=SPR.dad.map((fr,d)=>fr.map(c0=>{const c=mk(26,22),x=c.getContext('2d');x.drawImage(c0,4,2);const p=pen(c,0,0),sx=d===0||d===2?1:22;p(K,sx-1,2,4,15);p('#e8eef8',sx,3,2,10);p('#9aa4b8',sx+1,4,1,9);p('#f2c23a',sx-1,13,4,1);p(K,sx-2,13,1,1);p(K,sx+3,13,1,1);p('#8a5a3a',sx,14,2,2);return c}));
+function eagleSpr(k,f,crown){const c=mk(16*k+2,9*k+2),q=pen(c),p=(col,x,y,w,h)=>q(col,x*k,y*k,w*k,h*k),B='#6b4226',D='#3f2714',W='#f4f4f4',Y='#f2c23a';
+  p(B,5,3,6,3);p(D,3,4,2,2);p(D,2,5,2,1);p(W,9,2,3,3);p(Y,12,3,2,1);p(Y,12,4,1,1);p(K,10,3,1,1);p(Y,6,6,1,1);p(Y,8,6,1,1);
+  if(f){p(D,0,6,3,1);p(D,2,5,3,1);p(D,4,4,2,1);p(D,13,6,3,1);p(D,11,5,3,1)}else{p(D,0,0,3,1);p(D,1,1,4,1);p(D,3,2,4,1);p(D,13,0,3,1);p(D,11,1,4,1);p(D,9,1,2,1)}
+  if(crown){q(Y,9*k+1,2*k-3,3*k-2,2);q(Y,9*k+1,2*k-5,1,2);q(Y,10*k+1,2*k-5,1,2);q(Y,12*k-2,2*k-5,1,2)}outline(c);return c}
+SPR.aguia=[0,1].map(f=>{const r=eagleSpr(1,f);return[r,flip(r)]});SPR.vitoria=[0,1].map(f=>{const r=eagleSpr(3,f,1);return[r,flip(r)]});
+SPR.feather=(()=>{const c=mk(8,5),p=pen(c);p('#f4f4f4',0,1,3,1);p('#6b4226',2,0,4,3);p('#3f2714',3,1,3,1);outline(c);return c})();
+SPR.ers=(()=>{const c=mk(17,9),p=pen(c,0,0);p('#f8f8f0',0,0,17,9);p('#d9433f',0,0,17,1);p('#d9433f',0,8,17,1);const R='#d9433f';
+  p(R,2,2,3,1);p(R,2,2,1,5);p(R,2,4,2,1);p(R,2,6,3,1); p(R,7,2,1,5);p(R,7,2,3,1);p(R,9,3,1,1);p(R,7,4,3,1);p(R,9,5,1,2); p(R,12,2,3,1);p(R,12,3,1,1);p(R,12,4,3,1);p(R,14,5,1,1);p(R,12,6,3,1);return c})();
+SPR.lot=(()=>{const c=mk(50,42),p=pen(c),W='#9a6844',Wd='#74492e',S='#a8a8a0',Sd='#787870',Br='#b5553c';p(S,0,32,48,8);p(Sd,0,38,48,2);for(let x=2;x<46;x+=8)p(Sd,x,34,5,1);
+  p(Br,2,20,14,12);for(let y=22;y<32;y+=3)p('#7a3524',2,y,14,1);p(Br,16,26,6,6);
+  for(const x of[1,23,45])p(W,x,4,2,28);p(W,1,4,46,2);p(W,1,16,46,2);for(let k=0;k<20;k++)p(Wd,24+k,5+Math.round(k*.55),1,2);p(Wd,10,10,12,1);p(Wd,12,13,8,1);
+  p('#f2c23a',30,28,10,4);p('#c9962a',30,31,10,1);outline(c);return c})();
+SPR.florencio=hset({skin:'#e0a878',hair:'#566c86',hat:'#f2c23a',shirt:'#f4f4f4',arm:'#f4f4f4',pants:'#566c86',shoe:K,mouth:'#566c86'});
+SPR.anamaria=hset({skin:'#f2c8a0',hair:'#6b3a1c',long:1,shirt:'#f8f8f0',arm:'#f8f8f0',pants:'#d9433f',shoe:'#333c57'});
 SPR.guida=hset({skin:'#f2c8a0',hair:'#e07a2c',long:1,hat:'#3a2a5c',shirt:'#5d275d',arm:'#5d275d',pants:'#5d275d',shoe:K});
 SPR.broom=(()=>{const W='#9a6844',Wd='#74492e',Y='#f2c23a',Yd='#c9962a',R='#d9433f';const side=()=>{const c=mk(26,9),p=pen(c);p(W,7,3,16,1);p(Wd,7,4,16,1);p(R,7,2,1,4);p(Y,1,1,6,6);p(Yd,1,2,5,1);p(Yd,1,4,5,1);p(Yd,0,6,4,1);outline(c);return c};
   const tip=()=>{const c=mk(6,7),p=pen(c);p(W,1,0,2,4);p(Wd,2,0,1,4);outline(c);return c},tail=()=>{const c=mk(11,10),p=pen(c);p(R,3,0,3,1);p(Y,1,1,7,6);p(Yd,2,2,1,5);p(Yd,4,2,1,5);p(Yd,6,2,1,5);outline(c);return c};const r=side();return[tip(),tail(),flip(r),r]})();
@@ -460,6 +476,8 @@ const EN={
  bat:{name:'Morcego',hp:2,spd:60,dmg:1,r:5,sight:100,leash:150,patience:9,drop:'batwing',p:.75,fly:1},
  skel:{name:'Esqueleto',hp:5,spd:32,dmg:2,r:6,sight:115,leash:130,patience:10,drop:'bone',p:.85},
  crab:{name:'Caranguejo',hp:4,spd:50,dmg:1,r:6,sight:75,leash:90,patience:6,drop:'seaweed',p:.5},
+ aguia:{name:'Águia',hp:4,spd:66,dmg:2,r:6,sight:130,leash:190,patience:12,fly:1},
+ vitoria:{name:'Águia Vitória',hp:60,spd:60,dmg:2,r:13,sight:150,leash:200,patience:1e9,boss:1,fly:1},
  gull:{name:'Gaivota',hp:2,spd:58,dmg:1,r:5,sight:120,leash:170,patience:10,drop:'bass',p:.3,fly:1},
  rat:{name:'Ratazana',hp:2,spd:88,dmg:1,r:5,sight:95,leash:140,patience:8,drop:'sock',p:.3},
  robot:{name:'Robô',hp:6,spd:24,dmg:2,r:6,sight:125,leash:100,patience:12,drop:'battery',p:.7},
@@ -481,9 +499,9 @@ const DIRS=[{x:0,y:1},{x:0,y:-1},{x:-1,y:0},{x:1,y:0}];
 /* chão: 0 relva 1 caminho 2 areia 3 água 4 cemitério 5 terra 6 floresta mista 7 soalho 8 parede 9 lava 10 basalto 11 asfalto 12 passeio 13 mosaico 14 tapete 15 vazio 16 pinhal 17 outono 18 bosque sombrio 19 cinzas */
 const ground=new Uint8Array(MWT*MH),solid=new Uint8Array(MWT*MH),reach=new Uint8Array(MWT*MH),FOREST=new Set([6,16,17,18,19]);
 const objs=[],pickups=[],enemies=[],chests=[],npcs=[],pots=[],signs=[],plots=[],plotAt=new Map(),fruitTrees=[],poops=[],rooms=[],doors=new Map(),tstones=[],tsAt=new Map(),treeAt=new Map(),felled=[],cars=[],fires=[],papers=[],boats=[];
-const FAMILY={king:['slime'],captain:['skel'],mecha:['robot','rat'],polvo:['gull'],velhinho:['mumia'],malagueta:['drake'],oscar:['bat'],kaderudo:['crab']},SEEDS_OF={king:['goo'],captain:['bone'],mecha:['battery','sock'],polvo:[],velhinho:['ligadura'],malagueta:['escama'],oscar:['batwing'],kaderudo:['seaweed']},gone={};
-const BOSSES=['king','captain','mecha','polvo','velhinho','malagueta','kaderudo','oscar'];
-const zones=[['Covil do Rei Polvo',-7,49,7,63],['Dunas do Kaderudo',11,54,19,62],['Clareira do Óscar',71,95,81,105],['Vilamar',50,16,76,38],['Praia da Tocha',8,14,34,33],['Costa de Lavos',5,75,37,96],['Cantanhede',104,28,146,64],['Cemitério dos Marinheiros',37,89,56,108],['Bosque do Resmungão',78,5,90,16],['Ruínas Antigas',63,56,77,68]];
+const FAMILY={king:['slime'],captain:['skel'],mecha:['robot'],polvo:['gull'],velhinho:['mumia'],malagueta:['drake'],oscar:['bat'],kaderudo:['crab'],vitoria:['aguia']},SEEDS_OF={vitoria:[],king:['goo'],captain:['bone'],mecha:['battery','sock'],polvo:[],velhinho:['ligadura'],malagueta:['escama'],oscar:['batwing'],kaderudo:['seaweed']},gone={};
+const BOSSES=['king','captain','mecha','polvo','velhinho','malagueta','kaderudo','oscar','vitoria'];
+const zones=[['Covil do Rei Polvo',-7,49,7,63],['Dunas do Kaderudo',11,54,19,62],['Clareira do Óscar',71,95,81,105],['Vilamar',50,16,76,38],['Praia da Tocha',8,14,34,33],['Costa de Lavos',5,75,37,96],['Cantanhede',104,28,146,64],['Porto',164,20,229,70],['Cemitério dos Marinheiros',37,89,56,108],['Bosque do Resmungão',78,5,90,16],['Ruínas Antigas',63,56,77,68]];
 const I=(x,y)=>y*MWT+x+OX;
 const START={x:0,y:0},shoreX=new Float32Array(WH),waves=[];let waveT=0;
 function addObj(spr,tx,ty,sol,extra){const o=Object.assign({spr,x:tx*T+8-(spr.width>>1),y:(ty+1)*T-spr.height+1,by:(ty+1)*T-2},extra);objs.push(o);if(sol)solid[I(tx,ty)]=1;return o}
@@ -566,7 +584,7 @@ function gen(){
   [a,b]=mkRoom(13,7,'Adega do Egídio');put([['barrel',a+1,b+1],['barrel',a+2,b+1],['barrel',a+3,b+1],['barrel',a+4,b+1],['barrel',a+6,b+1],['barrel',a+7,b+1],['barrel',a+8,b+1],['barrel',a+9,b+1],['barrel',a+1,b+3],['barrel',a+1,b+4],['barrel',a+9,b+3],['barrel',a+9,b+4],['barrel',a+3,b+4],['barrel',a+7,b+4],['ktable',a+8,b+6],['chair',a+7,b+6]]);item('wood',a+3,b+6);item('wood',a+5,b+2);
   // 14 escola da professora Fatinha
   [a,b]=mkRoom(14,7,'Escola de Vilamar');objs.push({spr:SPR.board,x:(a+4)*T+7,y:b*T+1,by:-1});put([['shelf',a+1,b+1],['shelf',a+9,b+1],['ktable',a+2,b+3],['ktable',a+5,b+3],['ktable',a+8,b+3],['ktable',a+2,b+5],['ktable',a+8,b+5],['chair',a+2,b+4],['chair',a+5,b+4],['chair',a+8,b+4],['chair',a+2,b+6],['chair',a+8,b+6],['plant',a+1,b+6]]);
-  npc(SPR.fatinha,a+5,b+1,["Professora Fatinha", ["Lição de hoje: as gosmas saltam aos solavancos. Entre dois saltos estão paradas. É aí que se bate.", "slime"], ["Lição de hoje: os morcegos andam às voltas antes de atacar. Quando param de rodar, sai da frente.", "bat"], ["Lição de hoje: as gaivotas andam às voltas e depois mergulham a direito. Quando pararem de bater as asas, dá um passo ao lado.", "gull"], ["Lição de hoje: os esqueletos atiram os ossos para onde tu vais estar. Muda de direção depois de eles apontarem.", "skel"], ["Lição de hoje: os robôs ficam com uma mira vermelha antes de disparar. Desvia-te quando a vires.", "robot"], ["Lição de hoje: as ratazanas mordem e fogem. Acerta numa e a matilha toda dispersa.", "rat"], ["Lição de hoje: os dragões cospem fogo para onde tu vais estar. Nunca corras em linha reta.", "drake"], ["Lição de hoje: os caranguejos só correm de lado. Nunca fiques na mesma linha que um.", "crab"], ["Lição de hoje: as múmias levantam-se uma vez depois de caírem. O Velhinho levanta-se três.", "mumia"], ["Lição de hoje: nenhum monstro entra numa vila. Em caso de aflição, corre para casa.", "*", "Lição de hoje: já não há monstros. Passamos à tabuada."], "Trabalho de casa: três cocós bem colocados deitam abaixo um bosque inteiro. Não digas que fui eu que ensinei."]);
+  npc(SPR.fatinha,a+5,b+1,["Professora Fatinha", ["Lição de hoje: as águias do Porto apontam antes de mergulhar. Quando vires a linha vermelha, sai dela.", "aguia"], ["Lição de hoje: as gosmas saltam aos solavancos. Entre dois saltos estão paradas. É aí que se bate.", "slime"], ["Lição de hoje: os morcegos andam às voltas antes de atacar. Quando param de rodar, sai da frente.", "bat"], ["Lição de hoje: as gaivotas andam às voltas e depois mergulham a direito. Quando pararem de bater as asas, dá um passo ao lado.", "gull"], ["Lição de hoje: os esqueletos atiram os ossos para onde tu vais estar. Muda de direção depois de eles apontarem.", "skel"], ["Lição de hoje: os robôs ficam com uma mira vermelha antes de disparar. Desvia-te quando a vires.", "robot"], ["Lição de hoje: os dragões cospem fogo para onde tu vais estar. Nunca corras em linha reta.", "drake"], ["Lição de hoje: os caranguejos só correm de lado. Nunca fiques na mesma linha que um.", "crab"], ["Lição de hoje: as múmias levantam-se uma vez depois de caírem. O Velhinho levanta-se três.", "mumia"], ["Lição de hoje: nenhum monstro entra numa vila. Em caso de aflição, corre para casa.", "*", "Lição de hoje: já não há monstros. Passamos à tabuada."], "Trabalho de casa: três cocós bem colocados deitam abaixo um bosque inteiro. Não digas que fui eu que ensinei."]);
   // 15 hospital de Cantanhede
   [a,b]=mkRoom(15,13,'Hospital de Cantanhede');objs.push({spr:SPR.cross,x:(a+5)*T+2,y:b*T+3,by:-1});addObj(SPR.bedH,a+1,b+2,1);solid[I(a+1,b+1)]=1;addObj(SPR.bedH,a+3,b+2,1);solid[I(a+3,b+1)]=1;addObj(SPR.bedH,a+9,b+2,1);solid[I(a+9,b+1)]=1;put([['shelf',a+7,b+1],['plant',a+1,b+6],['plant',a+9,b+6],['counter',a+7,b+4],['counter',a+8,b+4]]);rug(a+3,b+4,3,2,'#73eff7','#f8f8f0');
   npc(SPR.mjose,a+6,b+2,["Maria José", "Pronto, já está. Corações cheios e nem um arranhão. Volta sempre que precisares, é de graça.", ["Se levares com uma ligadura de múmia, anda cá que eu desenrolo-te.", "mumia"], "Bebe sopa, descansa e não brinques na lava."],null,()=>{pl.hp=pl.maxHp;pl.slowT=0;lastHp=-1;puff(pl.x,pl.y-8,'#ff4d5e',10);beep(520,.1,'sine',.05)});
@@ -603,8 +621,8 @@ function gen(){
   house(106,61,'pt1',6);house(109,61,'rosa',10);house(115,61,'pedra',7);house(119,61,'pt2',1);house(127,61,'verde',9);house(131,61,'pal4',8);house(139,61,'roxo',7);house(143,61,'pt1',6);
   addObj(SPR.fountain,116,40,1);
   for(const x of[106,110,116,122,128,134,140,144]){addObj(SPR.lamp,x,45,1);addObj(SPR.lamp,x,48,1)}
-  npc(SPR.clerk,116,44,["Cidadã", ["O Presidente Mecha estacionou ao fundo da rua principal, do lado este. Se te aleijares, a Maria José trata de ti no hospital, o prédio branco da cruz vermelha.", "robot", "Se te aleijares, a Maria José trata de ti no hospital, o prédio branco da cruz vermelha."], ["As ratazanas mordem e fogem. Acerta numa e a matilha toda dispersa por um momento.", "rat"], "Cuidado ao atravessar. Os carros travam, mas buzinam que se fartam."]);
-  sign(103,45,'CANTANHEDE. Estrada do sul: Costa de Lavos.');
+  npc(SPR.clerk,116,44,["Cidadã", ["O Presidente Mecha estacionou ao fundo da rua principal, do lado este. Se te aleijares, a Maria José trata de ti no hospital, o prédio branco da cruz vermelha.", "robot", "Se te aleijares, a Maria José trata de ti no hospital, o prédio branco da cruz vermelha."], "Cuidado ao atravessar. Os carros travam, mas buzinam que se fartam."]);
+  sign(103,45,'CANTANHEDE. Estrada do sul: Costa de Lavos. Sempre em frente para este: Porto.');
   sign(123,90,'O chão é lava! As pedras cinzentas são seguras. As que piscam estão quase a afundar-se.');
   chest(12,12,{recipe:'zombie'});chest(136,92,{recipe:'chili'});chest(137,96,{recipe:'dragao'});chest(70,61,{recipe:'mumia'});
   for(const[x,y,k]of[[66,59,0],[74,60,0],[67,65,1],[73,64,0],[65,62,1],[75,63,1]])addObj(k?SPR.columnB:SPR.column,x,y,1);
@@ -614,17 +632,43 @@ function gen(){
   // cenário: a floresta muda de espécie, cor, tamanho e densidade conforme a zona
   const tree=(x,y,def,fixed)=>{const o=addObj(def.spr,x,y,1);if(!fixed){o.tree={hp:def.hp,max:def.hp,wood:def.wood};o.ti=I(x,y);treeAt.set(o.ti,o)}return o};
   const pick=arr=>arr[Math.floor(r()*arr.length)];
-  for(let y=0;y<WH;y++)for(let x=-OX;x<MW;x++){const i=I(x,y),g=ground[i];if(g===3){solid[i]=1;continue}
-    const edge=x>=MW-2||y<2||y>=WH-2;if(solid[i]||g===1||g===5||(g>=7&&g<=15)||(clear[i]&&!edge))continue;
+  for(let y=0;y<WH;y++)for(let x=-OX;x<ME;x++){const i=I(x,y),g=ground[i];if(g===3){solid[i]=1;continue}
+    const edge=x>=ME-2||y<2||y>=WH-2;if(solid[i]||g===1||g===5||(g>=7&&g<=15)||(clear[i]&&!edge))continue;
     if(g===2){if(edge)tree(x,y,{spr:SPR.palm},1);else if(r()<.03){const o=tree(x,y,{spr:SPR.palm},1);fruitTrees.push({o,x:x*T+8,y:y*T+12,fruit:'coconut',ripe:true,back:0,full:SPR.palm,bare:SPR.palmBare})}else if(r()<.02)addObj(SPR.rock,x,y,1)}
     else if(FOREST.has(g)){const den=g===19?.1:.12+vnoise(x*.13+9,y*.13+9)*.42;if(edge||r()<den)tree(x,y,pick(TREES[g]),edge);else if(g===19&&r()<.04)addObj(SPR.rock,x,y,1);else if(g===17&&r()<.015)addObj(SPR.bush,x,y,1)}
     else if(g===21){if(edge)tree(x,y,{spr:SPR.palm},1);else if(r()<.11){const o=addObj(SPR.camar[0],x,y,1);fruitTrees.push({o,x:x*T+8,y:y*T+12,fruit:'camarinha',ripe:true,back:0,full:SPR.camar[0],bare:SPR.camar[1]})}else if(r()<.012)addObj(SPR.rock,x,y,1)}
     else if(g===4){if(edge)tree(x,y,TREES[19][0],1);else if(x%3===2&&y%3===2&&r()<.7)addObj(SPR.tomb,x,y,1);else if(r()<.035)tree(x,y,TREES[19][0])}
     else{if(edge||r()<.03)tree(x,y,pick(dist(x,y,125,46)<30?TREES[20]:TREES[0]),edge);else if(r()<.02)addObj(SPR.bush,x,y,1)}}
+  // ===== Porto: a maior cidade, a este de Cantanhede, atacada por águias =====
+  {const r2=rng(4242),r3=rng(4711),gone2=(x,y)=>{const i=I(x,y),by=(y+1)*T-2;for(let k=objs.length-1;k>=0;k--){const o=objs[k];if(o.by===by&&Math.abs(o.x+(o.spr.width>>1)-(x*T+8))<3)objs.splice(k,1)}treeAt.delete(i);solid[i]=0;clear[i]=1};
+    for(let x=147;x<=163;x++)for(const y of[46,47]){gone2(x,y);ground[I(x,y)]=1} // estrada de Cantanhede para o Porto, por uma abertura na mata
+    rect(164,20,229,70,12);for(const x of[176,190,204,218])rect(x,20,x+1,70,11);for(const y of[30,46,58])rect(164,y,229,y+1,11);rect(192,36,203,45,0);
+    const blocks=[[165,175],[178,189],[192,203],[206,217],[220,229]],STYS=['azul','tijolo','amarelo','azul','cinza','rosa','azul','betao','verde','escuro'],SHOPS=['lojaR','lojaB','lojaG'],RM=[4,9,7,6,1,10,8,9,4];let ps=0;
+    const row=(hy,minF,maxF,skip)=>{for(const[x0,x1]of blocks){if(skip&&skip(x0))continue;let x=x0;while(x<=x1-1){const w=Math.min(x1-x+1,2+Math.floor(r3()*3)),shop=maxF<=2&&r3()<.6,fl=shop?1:minF+Math.floor(r3()*(maxF-minF+1));building(x,hy,w,2,shop?11:RM[ps%RM.length],bldSpr(w,fl,shop?SHOPS[ps%3]:STYS[ps%STYS.length],300+ps));ps++;x+=w+(r3()<.45?1:0)}}};
+    const mid=x0=>x0===192;
+    row(23,4,9);row(27,1,2);row(33,1,2,mid);row(41,3,8,mid);row(49,1,2);row(54,2,4);row(61,1,2);
+    house(221,66,'pt1',6);house(225,66,'pt2',1);
+    // ERS, onde a Ana Maria recupera corações
+    {const[a,b]=mkRoom(16,13,'ERS');objs.push({spr:SPR.cross,x:(a+5)*T+2,y:b*T+3,by:-1});addObj(SPR.bedH,a+1,b+2,1);solid[I(a+1,b+1)]=1;addObj(SPR.bedH,a+9,b+2,1);solid[I(a+9,b+1)]=1;put([['shelf',a+3,b+1],['shelf',a+7,b+1],['plant',a+1,b+6],['plant',a+9,b+6],['counter',a+2,b+4],['counter',a+3,b+4],['counter',a+7,b+4],['counter',a+8,b+4]]);
+      npc(SPR.anamaria,a+5,b+3,["Ana Maria","Bem-vindos à ERS. Aqui recuperamos corações. Pronto, os teus estão cheios outra vez.",["Desde que as águias chegaram ao Porto que não temos mãos a medir. Volta sempre que precisares.","aguia","Com as águias fora do Porto, a ERS anda mais calma. Mas a porta continua aberta."],"O Florêncio, o arquiteto, anda a acabar casas na rua de baixo. Se tiveres madeira, leva-lha."],null,()=>{pl.hp=pl.maxHp;pl.slowT=0;lastHp=-1;puff(pl.x,pl.y-8,'#ff4d5e',10);sfx('heal')});
+      building(196,33,4,2,16,stamp(bldSpr(4,3,'hosp',391),SPR.ers,24,4))}
+    addObj(SPR.fountain,198,40,1);for(const x of[168,174,182,188,194,200,208,214,222,228]){addObj(SPR.lamp,x,45,1);addObj(SPR.lamp,x,48,1)}
+    sign(165,45,'PORTO. Oeste: Cantanhede. A ERS é o prédio branco a norte da praça. O Florêncio está na rua das obras, a sul.');
+    // casas por acabar do Florêncio
+    [[167,'pt1',6],[171,'rosa',10],[179,'pt2',7],[183,'pedra',1],[193,'verde',9],[197,'roxo',8],[207,'pt1',2],[211,'pt2',7]].forEach(([hx,k,room])=>{for(let y=0;y<3;y++)for(let x=0;x<3;x++)solid[I(hx+x,66+y)]=1;clear[I(hx+1,69)]=1;
+      const o={spr:SPR.lot,x:hx*T-1,y:69*T-SPR.lot.height+1,by:69*T-2};objs.push(o);lots.push({hx,hy:66,k,room,o,done:false})});
+    npc(SPR.florencio,188,64,["Florêncio","Sou arquiteto e tenho casas por acabar aqui no Porto. Traz-me madeira: por cada tábua acabo mais uma."],null,florencioTalk);
+    npc(SPR.clerk,195,43,["Portuense",["As águias mergulham sobre quem anda na rua. Só na praça é que não se atrevem.","aguia","Já se pode passear pela baixa sem olhar para o céu."],["A Águia Vitória tem o poiso ao fundo da rua principal, do lado este.","aguia"],"A ERS é o prédio branco mesmo aqui em cima. Tratam-te dos corações num instante."]);
+    for(let n=0,t=0;n<16&&t<4000;t++){const x=166+Math.floor(r3()*62),y=21+Math.floor(r3()*48),g=ground[I(x,y)];if((g===12||g===11)&&!solid[I(x,y)]&&!(x>=190&&x<=205&&y>=34&&y<=47)){enemies.push(mkFoe('aguia',x*T+8,y*T+12));n++}}
+    enemies.push(mkFoe('vitoria',224*T+8,47*T));
+    for(const[x,y,f]of[[193,37,'orange'],[202,37,'apple'],[193,44,'pear'],[202,44,'plum']])ftree(x,y,f);
+    // mata do lado de lá da antiga borda
+    for(let y=0;y<WH;y++)for(let x=ME;x<MW;x++){const i=I(x,y),g=ground[i],edge=x>=MW-2||y<2||y>=WH-2;if(solid[i]||g===1||g===3||(g>=7&&g<=15)||(clear[i]&&!edge))continue;
+      const T0=TREES[FOREST.has(g)?g:0],den=FOREST.has(g)?(g===19?.1:.12+vnoise(x*.13+9,y*.13+9)*.42):.03;if(edge||r2()<den)tree(x,y,T0[Math.floor(r2()*T0.length)],edge);else if(r2()<.02)addObj(SPR.bush,x,y,1)}}
   // sítios alcançáveis a partir da praça de Vilamar
   const q=[I(62,29)];reach[q[0]]=1;
   while(q.length){const i=q.pop(),x=i%MWT-OX,y=(i/MWT)|0;for(const d of DIRS){const nx=x+d.x,ny=y+d.y;if(nx<1||ny<1||nx>=MW-1||ny>=WH-1)continue;const j=I(nx,ny);if(!reach[j]&&!solid[j]){reach[j]=1;q.push(j)}}}
-  const scatter=(n,pred,cb)=>{for(let t=0;t<40000&&n>0;t++){const x=2+Math.floor(r()*(MW-4)),y=2+Math.floor(r()*(WH-4)),i=I(x,y);if(reach[i]&&!used[i]&&pred(x,y,ground[i])){used[i]=1;cb(x,y);n--}}};
+  const scatter=(n,pred,cb)=>{for(let t=0;t<40000&&n>0;t++){const x=2+Math.floor(r()*(ME-4)),y=2+Math.floor(r()*(WH-4)),i=I(x,y);if(reach[i]&&!used[i]&&pred(x,y,ground[i])){used[i]=1;cb(x,y);n--}}};
   const isF=g=>FOREST.has(g)&&g!==19;
   // horta
   for(let y=30;y<=36;y++)for(let x=44;x<=52;x++){const p={tx:x,ty:y,x:x*T+8,y:y*T+10,crop:null,grow:0,wet:0,boost:false};plots.push(p);plotAt.set(I(x,y),p);used[I(x,y)]=1}
@@ -652,7 +696,7 @@ function gen(){
   scatter(5,(x,y,g)=>g===2&&dist(x,y,70,62)<7&&dist(x,y,70,61)>2,(x,y)=>foe('mumia',x,y));
   scatter(8,(x,y,g)=>isF(g)&&dist(x,y,46,94)<30&&dist(x,y,26,86)>15,(x,y)=>foe('bat',x,y));
   scatter(5,(x,y,g)=>(g===9||g===19)&&dist(x,y,136,92)<14&&dist(x,y,128,92)>5,(x,y)=>foe('drake',x,y));
-  const pack=(x,y)=>{for(let k=0;k<3;k++)enemies.push(mkFoe('rat',x*T+4+k*4,y*T+10+k*2))};
+  const pack=()=>{}; // já não há ratazanas em Cantanhede
   scatter(4,(x,y,g)=>g===12&&y>=48&&x<136,pack);
   scatter(3,(x,y,g)=>isF(g)&&dist(x,y,125,46)<36,pack);
   scatter(6,(x,y,g)=>g===12&&x>=138&&y>=34,(x,y)=>foe('robot',x,y));
@@ -662,6 +706,8 @@ function gen(){
   // trânsito
   let k=0;for(const y of[36,46,56]){cars.push({h:1,dir:1,base:y,pos:(106+k*5)*T,spd:46,k:k++,honk:0});cars.push({h:1,dir:1,base:y,pos:(130+k*2)*T,spd:46,k:k++,honk:0});cars.push({h:1,dir:-1,base:y,pos:(140-k*3)*T,spd:50,k:k++,honk:0})}
   for(const x of[112,124,136]){cars.push({h:0,dir:1,base:x,pos:(30+k)*T,spd:42,k:k++,honk:0});cars.push({h:0,dir:-1,base:x,pos:(68-k*2)*T,spd:48,k:k++,honk:0})}
+  for(const y of[30,46,58]){cars.push({h:1,dir:1,base:y,pos:(168+(k%5)*9)*T,spd:48,k:k++,honk:0,lo:163,hi:231});cars.push({h:1,dir:1,base:y,pos:(200+(k%4)*6)*T,spd:48,k:k++,honk:0,lo:163,hi:231});cars.push({h:1,dir:-1,base:y,pos:(222-(k%5)*8)*T,spd:52,k:k++,honk:0,lo:163,hi:231})}
+  for(const x of[176,190,204,218]){cars.push({h:0,dir:1,base:x,pos:(22+(k%6)*4)*T,spd:44,k:k++,honk:0,lo:19,hi:72});cars.push({h:0,dir:-1,base:x,pos:(66-(k%5)*5)*T,spd:50,k:k++,honk:0,lo:19,hi:72})}
 }
 let groundC;
 function paintGround(){
@@ -693,18 +739,18 @@ function paintGround(){
 const pl={x:0,y:0,vx:0,vy:0,dir:1,walk:0,form:'kid',formT:0,hp:10,maxHp:10,inv:0,aCd:0,bCd:0,dashT:0,combo:0,kx:0,ky:0,regen:0,bladder:1,dry:false,poopCd:0,rush:0,stink:0,shield:0,fire:0,revive:0,slowT:0,luck:0,sandT:0,bait:0,feast:0,feastT:0,lavaT:0,fish:null,boat:null,bb:null};
 
 let bag={},soups={},recipes={},seeds={tomato:1,carrot:1,garlic:1},flags={met:false,ladle:false,char:'afonso',bosses:{}};
-const SAFE=[[50,16,76,38,62,28],[8,15,34,33,24,26],[5,76,37,96,26,87],[114,38,123,45,118,43]];let safe=true;
+const SAFE=[[192,36,203,45,196,43],[50,16,76,38,62,28],[8,15,34,33,24,26],[5,76,37,96,26,87],[114,38,123,45,118,43]];let safe=true;
 let inside=null,cp={x:24*T+8,y:26*T+12},zone='',curPlot=null,ctxMode='',panelMode='bag',lastBuff='',lastF=-1;
 const projs=[],parts=[],fxs=[],texts=[];
 const DEEP=14;let time=0,shake=0,paused=true,nearPot=false,potArm=false;
 const KEY='soup-proto-v2',OLDKEY='soup-proto-v1';
 const fem=()=>flags.char==='amelia',G_=(m,f)=>fem()?f:m;
 const strength=()=>(flags.ladle?1:0)+(flags.bosses.mecha?1:0),formTime=f=>45+(flags.bosses.captain?15:0);
-function applyStats(){pl.maxHp=10+2*['king','captain','mecha'].filter(k=>flags.bosses[k]).length;SPR.kid=SPR[flags.char]||SPR.afonso;FORMS.kid.name=G_('Afonso','Amélia')}
+function applyStats(){pl.maxHp=10+2*['king','captain','mecha','vitoria'].filter(k=>flags.bosses[k]).length;SPR.kid=SPR[flags.char]||SPR.afonso;FORMS.kid.name=({afonso:'Afonso',amelia:'Amélia',josemiguel:'José Miguel'})[flags.char]||'Afonso'}
 function readSave(){try{let s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s){const o=JSON.parse(localStorage.getItem(OLDKEY)||'null');if(o)s={bag:o.bag,soups:o.soups,recipes:o.recipes,seeds:o.seeds,flags:{met:true,bosses:{king:!!o.won}}}}return s}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({bag,soups,recipes,seeds,flags,hp:pl.hp,chests:chests.map(c=>c.open),plots:plots.map(p=>[p.crop||0,Math.round(p.grow*100)/100,p.boost?1:0])}))}catch(e){}}
 function load(){const s=readSave();if(!s)return;try{bag=s.bag||{};soups=s.soups||{};if(bag.sardine){bag.bass=(bag.bass||0)+bag.sardine;delete bag.sardine}Object.assign(recipes,s.recipes);Object.assign(seeds,s.seeds);
-  if(s.flags){flags.met=!!s.flags.met;flags.ladle=!!s.flags.ladle;flags.bbBest=+s.flags.bbBest||0;flags.ended=!!s.flags.ended;if(s.flags.char==='amelia')flags.char='amelia';Object.assign(flags.bosses,s.flags.bosses)}
+  if(s.flags){flags.met=!!s.flags.met;flags.ladle=!!s.flags.ladle;flags.bbBest=+s.flags.bbBest||0;flags.ended=!!s.flags.ended;flags.broom=!!s.flags.broom;flags.rode=!!s.flags.rode;flags.duels=+s.flags.duels||0;flags.casas=Math.max(0,Math.min(lots.length,+s.flags.casas||0));flags.obra=Math.max(0,Math.min(lots.length-flags.casas,+s.flags.obra||0));if(s.flags.char==='amelia'||s.flags.char==='josemiguel')flags.char=s.flags.char;Object.assign(flags.bosses,s.flags.bosses)}
   for(const k of BOSSES)if(flags.bosses[k])bossDone(k,true);applyStats();pl.hp=Math.min(pl.maxHp,Math.max(4,s.hp||10));
   (s.chests||[]).forEach((o,i)=>{if(o&&chests[i]){chests[i].open=true;chests[i].o.spr=SPR.chestOpen}});
   if(Array.isArray(s.plots)&&s.plots.length===plots.length)s.plots.forEach((a,i)=>{const p=plots[i];p.crop=a[0]&&ITEMS[a[0]]?a[0]:null;p.grow=+a[1]||0;p.boost=!!a[2]});
@@ -791,7 +837,7 @@ function pickTrack(){if(titleEl.classList.contains('on'))return'title';if(flags.
   for(const e of enemies)if(e.boss&&!e.dead&&!e.under&&Math.hypot(e.x-pl.x,e.y-pl.y)<150)return'boss';
   if(pl.horse)return'horse';
   const g=ground[I(Math.floor(pl.x/T),Math.floor((pl.y-3)/T))];if(g===9||g===10||g===19)return'lava';
-  if(/Cemit|Ruínas|Óscar/.test(zone)||g===18||g===4)return'spooky';if(/Cantanhede/.test(zone))return'city';if(/Vilamar/.test(zone))return'town';if(!pl.boat&&!pl.bb&&/Tocha/.test(zone))return'tocha';if(!pl.boat&&!pl.bb&&/Lavos/.test(zone))return'lavos';
+  if(/Cemit|Ruínas|Óscar/.test(zone)||g===18||g===4)return'spooky';if(/Cantanhede|Porto/.test(zone))return'city';if(/Vilamar/.test(zone))return'town';if(!pl.boat&&!pl.bb&&/Tocha/.test(zone))return'tocha';if(!pl.boat&&!pl.bb&&/Lavos/.test(zone))return'lavos';
   if(pl.boat||pl.bb||g===2||g===21||g===3||/Tocha|Lavos|Dunas|Polvo/.test(zone))return'beach';return'field'}
 for(const ev of['pointerdown','pointerup','touchstart','touchend','click','keydown'])addEventListener(ev,audioInit,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 
@@ -823,7 +869,7 @@ function faint(){if(pl.revive>0){pl.revive=0;pl.hp=6;pl.inv=2.5;puff(pl.x,pl.y-8
   pl.hp=pl.maxHp;leaveBoat();dismount(true);pl.broom=false;pl.bb=null;updateButtons();inside=null;pl.x=cp.x;pl.y=cp.y;pl.kx=pl.ky=0;pl.fish=null;if(pl.form!=='kid')setForm('kid');pl.inv=2;sfx('faint');const df=duelFoe();if(df)df.dead=true;duelT=0;showMsg(df?'Desmaiaste! O Sérgio Miguel levou-te ao colo até à última terra por onde passaste. «Ainda não foi desta. Treina mais um bocado.»':'Desmaiaste! Acordaste na última terra por onde passaste, com os corações cheios.');save()}
 function hurtPlayer(d,nx,ny){if(pl.inv>0)return;const F=FORMS[pl.form];pl.hp-=d*(F.armor||1)*(pl.shield>0?.5:1);pl.inv=.9;pl.kx=nx*150;pl.ky=ny*150;shake=.2;pl.fish=null;sfx('hurt');puff(pl.x,pl.y-8,'#d9433f',6);if(pl.hp<=0)faint()}
 function allBosses(){return BOSSES.every(k=>flags.bosses[k])}
-const REWARD={king:'+1 coração. As gosmas desapareceram de vez e ganhaste Sementes de Gosma.',captain:'+1 coração e mais Energia: as sopas duram 60s em vez de 45 e corres um pouco mais. Os esqueletos desapareceram de vez e ganhaste Sementes de Osso.',mecha:'+1 coração e +1 de Força em todos os ataques. Robôs e ratazanas desapareceram de vez e ganhaste Sementes de Pilha e de Meia.',
+const REWARD={vitoria:'+1 coração. As águias desapareceram de vez e o Porto voltou a ter sossego.',king:'+1 coração. As gosmas desapareceram de vez e ganhaste Sementes de Gosma.',captain:'+1 coração e mais Energia: as sopas duram 60s em vez de 45 e corres um pouco mais. Os esqueletos desapareceram de vez e ganhaste Sementes de Osso.',mecha:'+1 coração e +1 de Força em todos os ataques. Os robôs desapareceram de vez e ganhaste Sementes de Pilha e de Meia.',
   polvo:'a tua cana passa a apanhar dois peixes de cada vez. As gaivotas desapareceram de vez.',velhinho:'a Canja da Múmia passa a durar o dobro, 4 minutos. As múmias desapareceram de vez e ganhaste Sementes de Ligadura.',malagueta:'a lava nunca mais te queima. Os dragões desapareceram de vez e ganhaste Sementes de Escama.',
   kaderudo:'passas a correr muito mais depressa na areia e nas dunas, para sempre. Os caranguejos desapareceram de vez e ganhaste Sementes de Algas.',oscar:'a receita da Açorda do Óscar e uns pães duros. Os morcegos desapareceram de vez e ganhaste Sementes de Asa de Morcego.'};
 function bossDone(k,quiet){for(const sd of SEEDS_OF[k])seeds[sd]=1;for(const t of FAMILY[k])gone[t]=true;for(const e of enemies)if(gone[e.type]&&!e.dead){e.dead=true;if(!quiet)puff(e.x,e.y-6,'#fff',8)}}
@@ -842,8 +888,8 @@ function dadTalk(where){pl.hp=pl.maxHp;
   if(!flags.met||!recipes.caldeirada||!recipes.stink){const first=!flags.met;flags.met=true;recipes.tomato=recipes.wolf=recipes.caldeirada=recipes.stink=1;save();
     return'Sérgio Miguel: '+(first?'Olá! Chega-te cá. ':'')+'Os monstros andam a estragar a sopa por toda a terra. Ensino-te as quatro primeiras receitas: Sopa de Tomate, Estufado de Lobisomem, Caldeirada e Guisado Fedorento. Cozinha aqui no caldeirão, é o único que há. As outras receitas estão em papéis nas mesas de cozinha das casas e em baús.'}
   if(flags.ended){save();return'Sérgio Miguel: Não sobra um único monstro. A terra toda veio festejar para a Praia da Tocha. Foste tu que fizeste isto. (Corações cheios.)'}
-  const b=flags.bosses,left=BOSSES.filter(k=>!b[k]),HINT={king:'O Velho Resmungão está num bosque a nordeste de Vilamar: segue a estrada para este, passa Vilamar e apanha o trilho para norte.',captain:'O Capitão Barba-de-Osso está no Cemitério dos Marinheiros, depois da Costa de Lavos: desce pela estrada da costa e vira para este.',mecha:'O Presidente Mecha está ao fundo de Cantanhede, do lado este. Os lasers dele apontam para onde vais, por isso anda aos ziguezagues.',polvo:'O Rei Polvo anda ao largo, a meio caminho entre a Praia da Tocha e a Costa de Lavos, em frente às dunas. Da praia vê-se a sombra dele debaixo de água, mas só vem à superfície para quem vai de barco ou de bodyboard.',kaderudo:'O Kaderudo das Dunas é um caranguejo gigante que ronda as dunas entre a Praia da Tocha e a Costa de Lavos. Distrai-se com o cheiro a xixi.',velhinho:'Nas Ruínas Antigas mora o Velhinho, uma múmia que se levanta três vezes depois de cair.',oscar:'A meio caminho de Cantanhede há um trilho para sul que vai dar à clareira do Óscar, um fantasma que atira pão duro. Só lhe acertas logo a seguir a ele atirar.',malagueta:'A Dona Malagueta voa por cima da lava a sul de Cantanhede. Leva coisas que atirem.'};
-  const t='Faltam '+left.length+' de 8 chefes e podes ir pela ordem que quiseres. Quando um cai, os monstros dele desaparecem e ficas com as sementes do ingrediente. Uma ideia: '+HINT[left[Math.floor(time/7)%left.length]];
+  const b=flags.bosses,left=BOSSES.filter(k=>!b[k]),HINT={vitoria:'A Águia Vitória domina o Porto, a grande cidade a este de Cantanhede: segue a rua principal de Cantanhede sempre para este. Mergulha duas ou três vezes seguidas, por isso não pares depois do primeiro desvio.',king:'O Velho Resmungão está num bosque a nordeste de Vilamar: segue a estrada para este, passa Vilamar e apanha o trilho para norte.',captain:'O Capitão Barba-de-Osso está no Cemitério dos Marinheiros, depois da Costa de Lavos: desce pela estrada da costa e vira para este.',mecha:'O Presidente Mecha está ao fundo de Cantanhede, do lado este. Os lasers dele apontam para onde vais, por isso anda aos ziguezagues.',polvo:'O Rei Polvo anda ao largo, a meio caminho entre a Praia da Tocha e a Costa de Lavos, em frente às dunas. Da praia vê-se a sombra dele debaixo de água, mas só vem à superfície para quem vai de barco ou de bodyboard.',kaderudo:'O Kaderudo das Dunas é um caranguejo gigante que ronda as dunas entre a Praia da Tocha e a Costa de Lavos. Distrai-se com o cheiro a xixi.',velhinho:'Nas Ruínas Antigas mora o Velhinho, uma múmia que se levanta três vezes depois de cair.',oscar:'A meio caminho de Cantanhede há um trilho para sul que vai dar à clareira do Óscar, um fantasma que atira pão duro. Só lhe acertas logo a seguir a ele atirar.',malagueta:'A Dona Malagueta voa por cima da lava a sul de Cantanhede. Leva coisas que atirem.'};
+  const t='Faltam '+left.length+' de '+BOSSES.length+' chefes e podes ir pela ordem que quiseres. Quando um cai, os monstros dele desaparecem e ficas com as sementes do ingrediente. Uma ideia: '+HINT[left[Math.floor(time/7)%left.length]];
   save();return'Sérgio Miguel: Senta-te aqui um bocadinho e descansa. (Corações cheios.) '+t}
 /* árvores: cortar ou rebentar dá madeira; voltam a crescer passado um bocado */
 function fell(o){if(o.gone)return;o.gone=true;solid[o.ti]=0;o.back=time+150;felled.push(o);const tx=o.ti%MWT-OX,ty=(o.ti/MWT)|0,cx=tx*T+8,cy=ty*T+10;puff(cx,cy-10,'#84d86a',14,80);puff(cx,cy-4,'#8a5a3a',8,50);sfx('timber');
@@ -925,6 +971,18 @@ function shoot(e,nx,ny,spd,dmg,spr,o){if(Math.hypot(e.x-pl.x,e.y-pl.y)<170)sfx('
 function summon(e,type,n){for(let k=0;k<n;k++){const a=k/n*6.28+1,f=mkFoe(type,e.x+Math.cos(a)*24,e.y+Math.sin(a)*24,true);f.hx=e.hx;f.hy=e.hy;enemies.push(f);puff(f.x,f.y-6,'#fff',6)}}
 /* Um cérebro por monstro. Define a velocidade em v e pode disparar. */
 const AI={
+  // Águia: como a gaivota, mas mais rija e mergulha mais depressa
+  aguia(e,c,v){if(e.st===0){const k=(c.d-60)/60;v.x=(-c.ny*e.sgn+c.nx*k)*c.sp;v.y=(c.nx*e.sgn+c.ny*k)*c.sp;if(e.stT<=0){e.st=1;e.stT=.4}}
+    else if(e.st===1){e.aim=[c.nx,c.ny];if(e.stT<=0){e.st=2;e.stT=.6;e.ax=c.nx;e.ay=c.ny;beep(900,.1,'sawtooth',.03)}}
+    else{v.x=e.ax*230;v.y=e.ay*230;if(e.stT<=0){e.st=0;e.stT=1.4+Math.random()}}},
+  // Águia Vitória: voa em círculos, mergulha duas ou três vezes seguidas e atira leques de penas. A meio da vida chama mais águias.
+  vitoria(e,c,v){const fast=e.hp<EN.vitoria.hp/2;
+    if(e.st===1){e.aim=[e.ax,e.ay];if(e.stT<=0){e.st=2;e.stT=.5;sfx('dash')}return}
+    if(e.st===2){v.x=e.ax*270;v.y=e.ay*270;if(e.stT<=0){e.n2--;if(e.n2>0){e.st=1;e.stT=.32;e.ax=c.nx;e.ay=c.ny}else{e.st=0;e.cd=fast?1.1:1.9}}return}
+    const k=(c.d-72)/72;v.x=(-c.ny*e.sgn+c.nx*k)*c.sp;v.y=(c.nx*e.sgn+c.ny*k)*c.sp;e.cd-=c.dt;
+    if(e.cd<=0){e.n++;if(e.n%3===0){const a0=Math.atan2(c.ny,c.nx);for(let o=-.6;o<=.61;o+=fast?.2:.3)shoot(e,Math.cos(a0+o),Math.sin(a0+o),95,1,SPR.feather,{life:2});e.cd=fast?1.1:1.7;beep(700,.12,'sawtooth',.04)}
+      else{e.st=1;e.stT=.55;e.ax=c.nx;e.ay=c.ny;e.n2=fast?3:2}}
+    if(fast&&!e.sum){e.sum=true;summon(e,'aguia',3)}},
   // Sérgio Miguel: duelo de espada depois de cada chefe. Persegue, dá estocadas com aviso e investe de longe; a meio da vida fica mais rápido e atira faíscas.
   sergio(e,c,v){const fast=e.hp<EN.sergio.hp/2;
     if(e.st===4){if(e.stT<=0)e.st=0;return} // a recuperar o fôlego: é a altura de lhe bater
@@ -1116,7 +1174,7 @@ function update(dt){
     const px=pl.x,py=pl.y-4,me=inside===null&&px>c.f[0]-4&&px<c.f[2]+4&&py>c.f[1]-4&&py<c.f[3]+4;
     if(me){stop=true;if(c.honk<=0){c.honk=1.6;beep(430,.14,'square',.03)}}
     if(!stop)c.pos+=c.dir*c.spd*dt;
-    const lo=(c.h?103:27)*T,hi=(c.h?148:66)*T;if(c.pos>hi)c.pos=lo;else if(c.pos<lo)c.pos=hi; // sai da cidade por um lado e volta a entrar pelo outro
+    const lo=(c.lo||(c.h?103:27))*T,hi=(c.hi||(c.h?148:66))*T;if(c.pos>hi)c.pos=lo;else if(c.pos<lo)c.pos=hi; // sai da cidade por um lado e volta a entrar pelo outro
     if(inside===null&&!me&&px>c.b[0]-3&&px<c.b[2]+3&&py>c.b[1]-2&&py<c.b[3]+3){if(c.h)pl.ky=(py<c.y-5?-1:1)*110;else pl.kx=(px<c.x?-1:1)*110}}
   // monstros
   const v={x:0,y:0},c={dt};
@@ -1155,7 +1213,7 @@ function update(dt){
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;if(p.t<=0)parts.splice(i,1)}
   for(let i=fxs.length-1;i>=0;i--){fxs[i].t-=dt;if(fxs[i].t<=0)fxs.splice(i,1)}
   for(let i=texts.length-1;i>=0;i--){texts[i].t-=dt;texts[i].y-=14*dt;if(texts[i].t<=0)texts.splice(i,1)}
-  duelTick(dt);if(endT>0&&duelT<=0&&!duelFoe()){endT-=dt;if(endT<=0)theEnd()}
+  duelTick(dt);lotTick(dt);if(endT>0&&duelT<=0&&!duelFoe()){endT-=dt;if(endT<=0)theEnd()}
   if(flags.ended&&inside===null&&Math.abs(pl.x-25*T)<240&&Math.abs(pl.y-25*T)<170&&Math.random()<.5)parts.push({x:20*T+Math.random()*10*T,y:20*T+Math.random()*4*T,vx:(Math.random()-.5)*20,vy:60+Math.random()*30,t:1.6,col:['#ff4d5e','#ffe14d','#73eff7','#a7f070','#f29ad8'][Math.floor(Math.random()*5)]});
   if(shake>0)shake-=dt;
 }
@@ -1202,13 +1260,15 @@ function render(){
   for(const p of poops){let s=p.mega?SPR.poopBig:SPR.poop;if(p.t<.9&&Math.floor(time*14)&1)s=white(s);list.push({spr:s,x:p.x-(s.width>>1),y:p.y-s.height+2,by:p.y-1})}
   for(const p of pickups)if(p.alive&&vis(p.x,p.y))list.push({spr:ITEMS[p.item].spr,x:p.x-6,y:p.y-11+(p.drop?Math.round(Math.sin(time*5+p.x)*1.5):0),by:p.y-3,sh:1,sx:p.x,sy:p.y});
   for(const n of npcs)if(vis(n.x,n.y)){if(n.cast){list.push({spr:SPR.xicoRod,x:n.x-21,y:n.y-24,by:n.y});continue}const sp=n.sprs[pl.y>n.y+4?0:pl.x<n.x-10?2:pl.x>n.x+10?3:0][0];list.push({spr:sp,x:n.x-(sp.width>>1),y:n.y-sp.height+2,by:n.y})};
-  if(inside===null)for(const c of cars)if(vis(c.x,c.y)){const s=c.h?SPR.cars[c.k%6][c.dir>0?0:1]:SPR.carsV[c.k%6];if(c.pos>(c.h?104:28)*T&&c.pos<(c.h?147:65)*T)list.push({spr:s,x:c.x-(s.width>>1),y:c.y-s.height+2,by:c.y,sh:1,sx:c.x,sy:c.y,sw:c.h?24:12})}
+  if(inside===null)for(const c of cars)if(vis(c.x,c.y)){const s=c.h?SPR.cars[c.k%6][c.dir>0?0:1]:SPR.carsV[c.k%6];if(c.pos>((c.lo||(c.h?103:27))+1)*T&&c.pos<((c.hi||(c.h?148:66))-1)*T)list.push({spr:s,x:c.x-(s.width>>1),y:c.y-s.height+2,by:c.y,sh:1,sx:c.x,sy:c.y,sw:c.h?24:12})}
 
   for(const e of enemies)if(e.type==='polvo'&&!e.dead&&e.under&&inside===null&&vis(e.x,e.y)){const x=Math.round(e.x)-cx,y=Math.round(e.y)-cy,w=Math.round(Math.sin(time*1.5)*2);v.fillStyle='rgba(60,20,70,.4)';v.fillRect(x-14-w,y-8,28+2*w,12);v.fillRect(x-10-w,y-12,20+2*w,20);v.fillRect(x-18-w,y-3,36+2*w,4);if(Math.random()<.08)parts.push({x:e.x+(Math.random()-.5)*20,y:e.y-4,vx:0,vy:-14,t:.7,col:'#cfeaff'})}
   for(const e of enemies){if(e.dead||e.under||!vis(e.x,e.y))continue;let s,yo=0,sq=0;const wf=e.moving?1+(Math.floor(e.t*6)&1):0;
     switch(e.type){
       case'slime':s=SPR.slime;sq=e.t%1<.45&&e.moving?-2:Math.round(Math.sin(e.t*4));break;
       case'bat':s=SPR.bat[Math.floor(e.t*8)&1];yo=-8;break;
+      case'aguia':s=SPR.aguia[e.st===1?0:Math.floor(e.t*7)&1][e.dir===2?1:0];yo=e.st===2?-3:-11;break;
+      case'vitoria':s=SPR.vitoria[e.st===1?0:Math.floor(e.t*5)&1][e.dir===2?1:0];yo=e.st===2?-4:-14;break;
       case'gull':s=SPR.gull[e.st===1?0:Math.floor(e.t*7)&1];yo=e.st===2?-3:-11;break;
       case'drake':s=SPR.drake[e.dir===2?1:0][Math.floor(e.t*5)&1];yo=-9;break;
       case'crab':s=SPR.crab[e.moving?Math.floor(e.t*8)&1:0];break;
@@ -1328,8 +1388,16 @@ panel.addEventListener('click',e=>{if(e.target===panel){togglePanel(false);retur
 gen();paintGround();pl.x=START.x;pl.y=START.y;pl.dir=0;rooms[0].ret=doors.get(I(55,21));resize();updateButtons();render();
 const titleEl=document.getElementById('title'),menuMain=document.getElementById('menuMain'),menuChar=document.getElementById('menuChar'),hasSave=!!readSave();
 document.getElementById('contBtn').style.display=hasSave?'':'none';
-document.getElementById('imgAfonso').src=icon(SPR.afonso[0][0]);document.getElementById('imgAmelia').src=icon(SPR.amelia[0][0]);
+document.getElementById('imgAfonso').src=icon(SPR.afonso[0][0]);document.getElementById('imgAmelia').src=icon(SPR.amelia[0][0]);document.getElementById('imgJose').src=icon(SPR.josemiguel[0][0]);
 
+function setLot(l,done,quiet){if(l.done===done)return;l.done=done;const sp=done?HOUSES[l.k]:SPR.lot,di=I(l.hx+1,l.hy+2);l.o.spr=sp;l.o.y=(l.hy+3)*T-sp.height+1;if(done){solid[di]=0;doors.set(di,{room:l.room,x:(l.hx+1)*T+8,y:(l.hy+3)*T+10});if(!quiet)puff((l.hx+1)*T+8,(l.hy+1)*T,'#ffcd75',30,110)}else{solid[di]=1;doors.delete(di)}}
+function applyLots(){lots.forEach((l,i)=>setLot(l,i<(flags.casas||0),true))}
+function florencioTalk(){const done=flags.casas||0,q=flags.obra||0,left=lots.length-done-q,w=Math.min(bag.wood||0,left);
+  if(done>=lots.length)return'Florêncio: As '+lots.length+' casas estão prontas. O Porto agradece-te a madeira toda!';
+  if(w>0){bag.wood-=w;flags.obra=q+w;if(lotT<=0)lotT=40;save();sfx('pick');return'Florêncio: Mesmo o que eu precisava! Com '+(w>1?'estas '+w+' tábuas acabo mais '+w+' casas':'esta tábua acabo mais uma casa')+', uma de cada vez. Volta daqui a bocado. (-'+w+' Madeira. Prontas: '+done+' de '+lots.length+')'}
+  if(q>0)return'Florêncio: Estou a meio de uma casa, não me distraias. Faltam-me acabar '+q+' com a madeira que já cá tenho. (Prontas: '+done+' de '+lots.length+')';
+  return'Florêncio: Sou arquiteto e tenho '+left+' casas por acabar aqui no Porto. Traz-me madeira: por cada tábua acabo mais uma, passado um bocado. (Prontas: '+done+' de '+lots.length+')'}
+function lotTick(dt){if(!(flags.obra>0))return;if(lotT<=0)lotT=40;lotT-=dt;if(lotT>0)return;flags.obra--;flags.casas=(flags.casas||0)+1;const l=lots[flags.casas-1];if(l)setLot(l,true);lotT=flags.obra>0?40:0;save();sfx('jingle');showMsg('O Florêncio acabou mais uma casa no Porto! ('+flags.casas+' de '+lots.length+')',4)}
 let endT=0,duelT=0;
 function duelFoe(){return enemies.find(e=>e.type==='sergio'&&!e.dead)}
 function duelTick(dt){if(duelT<=0)return;duelT-=dt;if(duelT>.01)return;duelT=.01; // espera por terra firme
@@ -1345,7 +1413,7 @@ function theEnd(){flags.ended=true;leaveBoat();dismount(true);pl.broom=false;pl.
   document.getElementById('endStats').textContent='Chefes: 8/8 · Receitas: '+Object.keys(recipes).filter(k=>SOUPS[k]).length+'/'+Object.keys(SOUPS).length+' · Recorde de bodyboard: '+(flags.bbBest||0)+' · Corações: '+pl.maxHp/2;
   document.getElementById('endCard').classList.add('on');paused=true;resetInput();beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300)}
 document.getElementById('endBtn').addEventListener('click',()=>{document.getElementById('endCard').classList.remove('on');paused=false});
-function startGame(){titleEl.classList.remove('on');document.body.classList.remove('menu');paused=false;applyStats();updateButtons();lastHp=-1;
+function startGame(){applyLots();titleEl.classList.remove('on');document.body.classList.remove('menu');paused=false;applyStats();updateButtons();lastHp=-1;
   audioInit();
   showMsg(flags.met?'De volta à Praia da Tocha. O Sérgio Miguel está junto ao caldeirão, se precisares dele.':'Estás na Praia da Tocha. Vai ter com o Sérgio Miguel, junto ao caldeirão.',5)}
 sndLabel();document.getElementById('sndBtn').addEventListener('click',e=>{e.stopPropagation();audioInit();setSnd(!sndOn)});
@@ -1390,7 +1458,7 @@ function drawMenu(t){
   const ing=['tomato','sock','mushroom','carrot','bass','bone','lavapepper'];
   ing.forEach((k,i)=>{const a=Math.PI*(.12+.76*i/(ing.length-1)),R=Math.min(mw*.36,78);D(ITEMS[k].spr,cx-Math.cos(a)*R,py-70-Math.sin(a)*12+Math.sin(t*2.4+i)*3,2)});
   // heróis
-  const bob=Math.floor(t*2)&1;D(SPR.afonso[3][0],cx-46,py+4-bob,3);D(SPR.amelia[2][0],cx+46,py+4-(1-bob),3);
+  const bob=Math.floor(t*2)&1;D(SPR.afonso[3][0],cx-46,py+4-bob,3);D(SPR.amelia[2][0],cx+46,py+4-(1-bob),3);D(SPR.josemiguel[2][0],cx+86,py+10-bob,3);
   D(SPR.slime,cx+sd,py+6+(Math.floor(t*2.5)&1),1);
 }
 let last=performance.now();
